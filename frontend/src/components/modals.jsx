@@ -38,7 +38,7 @@ export function ReservationModal({
     const [dokterPengganti, setDokterPengganti] = useState('')
 
     // Daftar dokter aktif dari backend (tanpa data dummy, siap input manual)
-    const activeDoctorList = doctors || []
+    const activeDoctorList = useMemo(() => doctors || [], [doctors])
 
     const selectedDayName = getDayNameFromDate(tanggal)
 
@@ -74,19 +74,15 @@ export function ReservationModal({
     // Saat tanggal kunjungan dipilih atau berubah:
     // Jika dokter yang sedang terpilih tidak memiliki jadwal di hari tersebut, reset pilihan dokter
     useEffect(() => {
-        if (selectedDayName) {
-            if (dokter) {
-                const isDocAvailable = displayedDoctors.some((d) =>
-                    (typeof d === 'object' ? d.nama : d) === dokter
-                )
-                if (!isDocAvailable) {
-                    setDokter('')
-                }
+        if (selectedDayName && dokter) {
+            const isDocAvailable = displayedDoctors.some((d) =>
+                (typeof d === 'object' ? d.nama : d) === dokter
+            )
+            if (!isDocAvailable) {
+                queueMicrotask(() => setDokter(''))
             }
-        } else if (!tanggal) {
-            if (dokter) {
-                setDokter('')
-            }
+        } else if (!tanggal && dokter) {
+            queueMicrotask(() => setDokter(''))
         }
     }, [selectedDayName, displayedDoctors, dokter, tanggal])
 
@@ -472,7 +468,7 @@ export function ReservationModal({
                                     )}
                                 </span>
                                 <span className="text-xs sm:text-sm font-semibold text-sky-800 leading-snug">
-                                    Dokter tidak bisa hadir — gunakan dokter pengganti
+                                    Dokter Pengganti
                                     <span className="block mt-0.5 text-[11px] font-normal text-sky-600">
                                         Centang opsi ini jika dokter yang terjadwal berhalangan hadir dan perlu digantikan.
                                     </span>

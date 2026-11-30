@@ -557,8 +557,8 @@ export default function Reservasi({ onNavigate, onLogout }) {
                                                                         Appointment
                                                                     </span>
                                                                 ) : (
-                                                                    /* Badge Reschedule (Lime Style) */
-                                                                    <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#e5ff8f] text-[#adc91f] border-2 border-[#adc91f]">
+                                                                    /* Badge Reschedule (Kuning Cerah Style) */
+                                                                    <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#fef08a] text-[#a16207] border-2 border-[#facc15]">
                                                                         Reschedule
                                                                     </span>
                                                                 )}

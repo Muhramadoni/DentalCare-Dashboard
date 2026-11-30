@@ -487,10 +487,6 @@ export default function EMR({ onNavigate, onLogout }) {
         if (isDuplicate) {
             const dupMsg = `Data rekam medis dengan rincian yang sama persis sudah pernah tersimpan sebelumnya untuk pasien "${inputPasien.trim()}". Tidak dapat menginputkan data yang sama untuk mencegah duplikasi data.`
             setFormError(dupMsg)
-            setToastMessage({
-                type: 'error',
-                text: dupMsg,
-            })
             return
         }
 
@@ -1209,9 +1205,11 @@ export default function EMR({ onNavigate, onLogout }) {
                                     </button>
                                     <button
                                         type="submit"
-                                        className="px-8 py-2.5 rounded-xl bg-[#49baff] hover:bg-[#38a9ee] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-[#49baff]/30 transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+                                        disabled={isSubmitting}
+                                        className="px-8 py-2.5 rounded-xl bg-[#49baff] hover:bg-[#38a9ee] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-[#49baff]/30 transition-all duration-200 cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
-                                        <span>{editingId ? 'Simpan Perubahan' : 'Simpan EMR +'}</span>
+                                        {isSubmitting && <SpinnerIcon className="w-4 h-4 animate-spin" />}
+                                        <span>{isSubmitting ? 'Menyimpan...' : (editingId ? 'Simpan Perubahan' : 'Simpan EMR +')}</span>
                                     </button>
                                 </div>
                             </form>

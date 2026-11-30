@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { LuCalendarDays } from 'react-icons/lu'
-import { ChevronDownIcon, LogoutIcon } from './icon'
+import { ChevronDownIcon, LogoutIcon, CalendarOutlineIcon } from './icon'
 import ConfirmModal from './ConfirmModal'
 
 export default function PageHeader({ title, subtitle, actions, onLogout }) {
@@ -57,7 +56,7 @@ export default function PageHeader({ title, subtitle, actions, onLogout }) {
             <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
                 {/* Badge Tanggal Hari Ini */}
                 <div className="flex items-center gap-2 text-xs text-slate-500 bg-[#f9f8ff] border border-slate-100 rounded-xl px-3 py-2">
-                    <LuCalendarDays className="w-4 h-4 text-[#49baff] shrink-0" />
+                    <CalendarOutlineIcon className="w-4 h-4 text-[#49baff] shrink-0" />
                     <span className="whitespace-nowrap capitalize">{todayLabel}</span>
                 </div>
 

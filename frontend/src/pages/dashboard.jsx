@@ -39,18 +39,26 @@ function useCountUp(target, duration = 1000, start = false) {
 
     useEffect(() => {
         if (!start) {
-            setCount(0)
-            return
+            rafRef.current = requestAnimationFrame(() => setCount(0))
+            return () => {
+                if (rafRef.current) cancelAnimationFrame(rafRef.current)
+            }
         }
         // Jika sudah pernah dianimasikan sekali saat awal masuk, langsung set target tanpa animasi dari 0
         if (hasAnimatedRef.current) {
-            setCount(target)
-            return
+            rafRef.current = requestAnimationFrame(() => setCount(target))
+            return () => {
+                if (rafRef.current) cancelAnimationFrame(rafRef.current)
+            }
         }
         if (target === 0) {
-            setCount(0)
-            hasAnimatedRef.current = true
-            return
+            rafRef.current = requestAnimationFrame(() => {
+                setCount(0)
+                hasAnimatedRef.current = true
+            })
+            return () => {
+                if (rafRef.current) cancelAnimationFrame(rafRef.current)
+            }
         }
         let startTime = null
         const step = (timestamp) => {
@@ -818,7 +826,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
                                                                         Appointment
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#e5ff8f] text-[#adc91f] border-2 border-[#adc91f]">
+                                                                    <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#fef08a] text-[#a16207] border-2 border-[#facc15]">
                                                                         Reschedule
                                                                     </span>
                                                                 )}
