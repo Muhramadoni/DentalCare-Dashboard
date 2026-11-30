@@ -33,6 +33,10 @@ export function ReservationModal({
     const [status, setStatus] = useState('Appointment')
     const [error, setError] = useState('')
 
+    // State Dokter Pengganti (hanya mode edit)
+    const [pakaiDokterPengganti, setPakaiDokterPengganti] = useState(false)
+    const [dokterPengganti, setDokterPengganti] = useState('')
+
     // Daftar dokter aktif dari backend (tanpa data dummy, siap input manual)
     const activeDoctorList = doctors || []
 
@@ -47,6 +51,21 @@ export function ReservationModal({
             if (typeof doc === 'object' && doc !== null) {
                 const isStatusAktif = doc.status ? doc.status.toLowerCase() === 'aktif' : true
                 return isStatusAktif && doctorHasScheduleOnDay(doc, selectedDayName)
+            }
+            return false
+        })
+    }, [activeDoctorList, selectedDayName])
+
+    // Daftar dokter pengganti: dokter aktif yang TIDAK memiliki jadwal di hari kunjungan
+    // (atau semua dokter aktif bila tanggal belum dipilih)
+    const backupDoctors = useMemo(() => {
+        return activeDoctorList.filter((doc) => {
+            if (typeof doc === 'object' && doc !== null) {
+                const isStatusAktif = doc.status ? doc.status.toLowerCase() === 'aktif' : true
+                if (!isStatusAktif) return false
+                // Jika hari sudah dipilih → tampilkan yang TIDAK berjadwal di hari itu
+                if (selectedDayName) return !doctorHasScheduleOnDay(doc, selectedDayName)
+                return true
             }
             return false
         })
@@ -92,12 +111,17 @@ export function ReservationModal({
                 setWaktu(sanitizedTime)
                 setDokter(initialData.dokter || initialData.dokterDetail?.nama || '')
                 setStatus(initialData.status || 'Appointment')
+                // Reset toggle dokter pengganti saat buka edit
+                setPakaiDokterPengganti(false)
+                setDokterPengganti('')
             } else {
                 setNamaPasien('')
                 setTanggal('')
                 setWaktu('')
                 setDokter('')
                 setStatus('Appointment')
+                setPakaiDokterPengganti(false)
+                setDokterPengganti('')
             }
             setError('')
         })
@@ -121,12 +145,53 @@ export function ReservationModal({
             setError('Waktu kunjungan wajib diisi.')
             return
         }
-        if (!dokter) {
-            setError('Silakan pilih dokter.')
-            return
-        }
         if (!status) {
             setError('Silakan pilih status reservasi.')
+            return
+        }
+
+        // --- Cabang: Dokter Pengganti (hanya mode edit) ---
+        if (isEdit && pakaiDokterPengganti) {
+            if (!dokterPengganti) {
+                setError('Silakan pilih dokter pengganti.')
+                return
+            }
+            const penggantiObj = activeDoctorList.find((d) =>
+                (typeof d === 'object' ? d.nama === dokterPengganti : d === dokterPengganti)
+            )
+            if (!penggantiObj) {
+                setError('Dokter pengganti yang dipilih tidak valid.')
+                return
+            }
+
+            const displayDate = toDisplayDate(tanggal.trim())
+            const cleanWaktu = String(waktu).trim()
+            const penggantiName = typeof penggantiObj === 'object' ? penggantiObj.nama : dokterPengganti
+
+            const payload = {
+                id: initialData?.id,
+                namaPasien: namaPasien.trim(),
+                tanggal: tanggal.trim(),
+                tanggal_kunjungan: tanggal.trim(),
+                tanggalKunjungan: tanggal.trim(),
+                waktu: cleanWaktu,
+                waktu_kunjungan: cleanWaktu,
+                waktuKunjungan: cleanWaktu,
+                jadwal: cleanWaktu ? `${displayDate} ${cleanWaktu}` : displayDate,
+                dokter: penggantiName,
+                dokter_id: typeof penggantiObj === 'object' ? penggantiObj.id : undefined,
+                status,
+                isDokterPengganti: true,
+            }
+
+            if (onSubmit) onSubmit(payload)
+            onClose()
+            return
+        }
+
+        // --- Cabang Normal: Dokter Berjadwal ---
+        if (!dokter) {
+            setError('Silakan pilih dokter.')
             return
         }
 
@@ -384,9 +449,91 @@ export function ReservationModal({
                         </div>
                     </div>
 
+                    {/* Seksi Dokter Pengganti – hanya tampil saat mode Edit */}
+                    {isEdit && (
+                        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-3">
+                            {/* Toggle aktifkan dokter pengganti */}
+                            <label className="flex items-start gap-3 cursor-pointer select-none">
+                                <span className="relative mt-0.5 shrink-0 w-4 h-4">
+                                    <input
+                                        type="checkbox"
+                                        checked={pakaiDokterPengganti}
+                                        onChange={(e) => {
+                                            setPakaiDokterPengganti(e.target.checked)
+                                            setDokterPengganti('')
+                                        }}
+                                        className="peer sr-only"
+                                    />
+                                    <span className="block w-4 h-4 rounded border-2 border-sky-300 bg-white peer-checked:bg-[#49baff] peer-checked:border-[#49baff] transition-all" />
+                                    {pakaiDokterPengganti && (
+                                        <svg className="absolute inset-0 m-auto w-2.5 h-2.5 text-white pointer-events-none" viewBox="0 0 12 10" fill="none">
+                                            <path d="M1 5l3.5 3.5L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                    )}
+                                </span>
+                                <span className="text-xs sm:text-sm font-semibold text-sky-800 leading-snug">
+                                    Dokter tidak bisa hadir — gunakan dokter pengganti
+                                    <span className="block mt-0.5 text-[11px] font-normal text-sky-600">
+                                        Centang opsi ini jika dokter yang terjadwal berhalangan hadir dan perlu digantikan.
+                                    </span>
+                                </span>
+                            </label>
+
+                            {/* Dropdown dokter pengganti */}
+                            {pakaiDokterPengganti && (
+                                <div>
+                                    <div className="flex items-center justify-between mb-1.5">
+                                        <label className="block text-xs sm:text-sm font-medium text-sky-800">
+                                            Pilih Dokter Pengganti
+                                        </label>
+                                        {selectedDayName && (
+                                            <span className="text-[10px] text-[#0584bc] font-medium bg-sky-100 px-2 py-0.5 rounded-full border border-sky-200">
+                                                Di luar jadwal hari {DAYS_CAPITALIZED[selectedDayName]}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="relative flex items-center">
+                                        <select
+                                            value={dokterPengganti}
+                                            onChange={(e) => setDokterPengganti(e.target.value)}
+                                            className="w-full px-4 py-2.5 rounded-xl border border-sky-300 text-sm text-gray-800 bg-white hover:border-sky-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all appearance-none pr-10 cursor-pointer"
+                                        >
+                                            <option value="" disabled>
+                                                {backupDoctors.length === 0
+                                                    ? 'Semua dokter aktif sudah berjadwal di hari ini'
+                                                    : 'Pilih Dokter Pengganti'}
+                                            </option>
+                                            {backupDoctors.map((doc, idx) => {
+                                                const isObj = typeof doc === 'object' && doc !== null
+                                                const name = isObj ? doc.nama : doc
+                                                const spec = isObj && doc.spesialisasi ? ` - ${doc.spesialisasi}` : ''
+                                                return (
+                                                    <option
+                                                        key={isObj ? (doc.id || idx) : idx}
+                                                        value={name}
+                                                        className="text-gray-800"
+                                                    >
+                                                        {name}{spec}
+                                                    </option>
+                                                )
+                                            })}
+                                        </select>
+                                        <div className="absolute right-3 text-gray-400 pointer-events-none">
+                                            <ChevronDownIcon className="w-4 h-4" />
+                                        </div>
+                                    </div>
+                                    {backupDoctors.length === 0 && (
+                                        <p className="mt-1.5 text-[11px] text-sky-700">
+                                            * Tidak ada dokter pengganti yang tersedia karena semua dokter aktif sudah memiliki jadwal pada hari ini.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Footer Actions */}
-                    <div className="pt-6 flex items-center justify-end gap-3 border-t border-gray-100">
-                        <button
+                    <div className="pt-6 flex items-center justify-end gap-3 border-t border-gray-100">                        <button
                             type="button"
                             onClick={onClose}
                             className="px-6 py-2.5 rounded-xl bg-[#e62e2e] hover:bg-[#cf2525] active:scale-[0.99] text-white text-sm font-semibold transition-all cursor-pointer shadow-sm"
@@ -666,12 +813,20 @@ export function DoctorModal({
                                         }`}
                                 >
                                     <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-semibold text-slate-800 select-none">
-                                        <input
-                                            type="checkbox"
-                                            checked={day.active}
-                                            onChange={() => handleToggleMuchtarDay(idx)}
-                                            className="w-3.5 h-3.5 rounded text-[#49baff] focus:ring-[#49baff] accent-[#49baff]"
-                                        />
+                                        <span className="relative shrink-0 w-3.5 h-3.5">
+                                            <input
+                                                type="checkbox"
+                                                checked={day.active}
+                                                onChange={() => handleToggleMuchtarDay(idx)}
+                                                className="peer sr-only"
+                                            />
+                                            <span className="block w-3.5 h-3.5 rounded border-2 border-gray-300 bg-white peer-checked:bg-[#49baff] peer-checked:border-[#49baff] transition-all" />
+                                            {day.active && (
+                                                <svg className="absolute inset-0 m-auto w-2 h-2 text-white pointer-events-none" viewBox="0 0 12 10" fill="none">
+                                                    <path d="M1 5l3.5 3.5L11 1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            )}
+                                        </span>
                                         <span>{day.label}</span>
                                     </label>
 
