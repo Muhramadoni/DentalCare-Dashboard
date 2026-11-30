@@ -56,20 +56,16 @@ export function ReservationModal({
         })
     }, [activeDoctorList, selectedDayName])
 
-    // Daftar dokter pengganti: dokter aktif yang TIDAK memiliki jadwal di hari kunjungan
-    // (atau semua dokter aktif bila tanggal belum dipilih)
+    // Daftar dokter pengganti: semua dokter kecuali dokter utama yang dipilih
+    // Tanpa filter jadwal atau status aktif
     const backupDoctors = useMemo(() => {
         return activeDoctorList.filter((doc) => {
             if (typeof doc === 'object' && doc !== null) {
-                const isStatusAktif = doc.status ? doc.status.toLowerCase() === 'aktif' : true
-                if (!isStatusAktif) return false
-                // Jika hari sudah dipilih → tampilkan yang TIDAK berjadwal di hari itu
-                if (selectedDayName) return !doctorHasScheduleOnDay(doc, selectedDayName)
-                return true
+                return doc.nama !== dokter
             }
             return false
         })
-    }, [activeDoctorList, selectedDayName])
+    }, [activeDoctorList, dokter])
 
     // Saat tanggal kunjungan dipilih atau berubah:
     // Jika dokter yang sedang terpilih tidak memiliki jadwal di hari tersebut, reset pilihan dokter
@@ -482,11 +478,7 @@ export function ReservationModal({
                                         <label className="block text-xs sm:text-sm font-medium text-sky-800">
                                             Pilih Dokter Pengganti
                                         </label>
-                                        {selectedDayName && (
-                                            <span className="text-[10px] text-[#0584bc] font-medium bg-sky-100 px-2 py-0.5 rounded-full border border-sky-200">
-                                                Di luar jadwal hari {DAYS_CAPITALIZED[selectedDayName]}
-                                            </span>
-                                        )}
+
                                     </div>
                                     <div className="relative flex items-center">
                                         <select
@@ -496,7 +488,7 @@ export function ReservationModal({
                                         >
                                             <option value="" disabled>
                                                 {backupDoctors.length === 0
-                                                    ? 'Semua dokter aktif sudah berjadwal di hari ini'
+                                                    ? 'Tidak ada dokter lain yang tersedia'
                                                     : 'Pilih Dokter Pengganti'}
                                             </option>
                                             {backupDoctors.map((doc, idx) => {
@@ -520,7 +512,7 @@ export function ReservationModal({
                                     </div>
                                     {backupDoctors.length === 0 && (
                                         <p className="mt-1.5 text-[11px] text-sky-700">
-                                            * Tidak ada dokter pengganti yang tersedia karena semua dokter aktif sudah memiliki jadwal pada hari ini.
+                                            * Tidak ada dokter lain yang tersedia sebagai pengganti.
                                         </p>
                                     )}
                                 </div>
