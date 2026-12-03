@@ -25,7 +25,7 @@ Sebelum menulis, memodifikasi, atau menghapus kode apa pun, AI Agent **wajib** m
    * `code_styles.md` (Konvensi penamaan, clean code, keterbacaan, dan arsitektur kode).
    * `security.md` (Kebijakan keamanan sistem, proteksi data EMR, dan 8 pilar standar keamanan).
    * `apiguide.md` (Struktur endpoint REST API, format payload JSON, dan penanganan error).
-2. **Periksa Struktur Proyek & Dependensi:** Cek `package.json` (untuk Frontend ReactJS & Backend Node.js/Express.js) atau `requirements.txt` (untuk modul analitik Python) sebelum mengimpor pustaka pihak ketiga baru.
+2. **Periksa Struktur Proyek & Dependensi:** Cek `package.json` (untuk Frontend ReactJS & Backend Node.js/Express.js) sebelum mengimpor pustaka pihak ketiga baru.
 3. **Klarifikasi Ambiguitas:** Jika instruksi pengguna bertentangan dengan spesifikasi di PRD (misalnya meminta fitur *Out-of-Scope* v1.0 seperti integrasi WhatsApp gateway otomatis atau multi-role login pasien), ajukan pertanyaan klarifikasi sebelum mengeksekusi perubahan.
 
 ---
@@ -38,7 +38,6 @@ Dalam setiap interaksi dan generasi kode, AI Agent wajib mematuhi aturan berikut
   * **Frontend:** ReactJS (SPA, komponen fungsional dengan React Hooks).
   * **Backend:** Node.js & Express.js (RESTful API).
   * **Database:** PostgreSQL (relasional).
-  * **Data Analytics:** Python & Jupyter Notebook.
   * *Dilarang mengganti stack utama ini (misal: beralih ke MongoDB, Next.js, atau PHP) tanpa instruksi eksplisit.*
 * **Perubahan Minimal & Terarah (Surgical Edits):** Hanya ubah bagian kode yang berkaitan langsung dengan tugas yang diminta. Jangan melakukan *refactoring* besar-besaran pada file yang tidak terkait.
 * **Pertahankan Fitur Eksisting:** Pastikan setiap perubahan tidak merusak alur utama klinik: **Login**, **Ringkasan Utama**, **Kelola Reservasi**, **Kelola Dokter**, dan **Rekam Medis Elektronik (EMR)**.
@@ -52,9 +51,8 @@ AI Agent wajib menghasilkan kode yang bersih, terstruktur, dan menggunakan ekosi
 
 ### 4.1. Tools & Ekosistem Standar
 * **Backend & API:** Express.js, Prisma ORM (`@prisma/client` & `prisma`), `bcrypt` (password hashing), `jsonwebtoken` (JWT), `zod` atau `joi` (validasi skema), `helmet`, `cors`, dan `express-rate-limit`.
-* **Frontend:** ReactJS, Axios / Fetch API (dengan *interceptor* terpusat sesuai `apiguide.md`), Tailwind CSS / CSS modular proyek.
-* **Analytics:** Python 3, `pandas`, `sqlalchemy` / `psycopg2` (koneksi *read-only* ke PostgreSQL), dan Jupyter Notebook (`.ipynb`).
-* **Linter & Formatter:** Selalu ikuti aturan **ESLint** dan **Prettier** (untuk JS/JSX) serta **PEP 8** (untuk Python).
+* **Frontend:** ReactJS, Fetch API / Axios terpusat sesuai `apiguide.md`, Tailwind CSS / CSS modular proyek.
+* **Linter & Formatter:** Selalu ikuti aturan **ESLint** dan **Prettier** (untuk JS/JSX).
 
 ### 4.2. Aturan Struktur Kode
 * **Pemisahan Tanggung Jawab (Separation of Concerns):**
@@ -83,7 +81,7 @@ Karena aplikasi ini mengelola data sensitif pasien (**EMR**), AI Agent **dilaran
 Saat menghasilkan atau memperbarui kode, AI Agent wajib menerapkan aturan komentar berikut:
 
 * **Fokus pada Konteks Bisnis & "Mengapa":** Berikan komentar singkat untuk menjelaskan aturan bisnis klinik yang tidak terlihat langsung dari nama fungsi (contoh: *aturan pencegahan bentrok jadwal dokter lintas cabang* atau *format penomoran regio gigi*).
-* **JSDoc & Python Docstrings:** Sertakan **JSDoc** pada setiap fungsi *service*, *controller*, atau *custom hook* baru yang memiliki parameter kompleks, serta **Docstring** pada setiap fungsi analisis data Python.
+* **JSDoc:** Sertakan **JSDoc** pada setiap fungsi *service*, *controller*, atau *custom hook* baru yang memiliki parameter kompleks.
 * **Bersih dari Sampah Kode:** Jangan pernah meninggalkan kode lama dalam bentuk komentar (*commented-out code*) atau komentar placeholder kosong seperti `// tulis logika di sini` pada hasil akhir kode.
 
 ---

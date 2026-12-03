@@ -1,6 +1,6 @@
 # Code Style & Clean Code Conventions
 
-Dokumen ini menetapkan standar dan konvensi penulisan kode untuk seluruh pengembangan aplikasi **IN DENTAL CARE Admin Dashboard**, mencakup **Frontend (ReactJS)**, **Backend (Node.js & Express.js)**, **Database (PostgreSQL)**, dan modul **Data Analytics (Python / Jupyter Notebook)**.
+Dokumen ini menetapkan standar dan konvensi penulisan kode untuk seluruh pengembangan aplikasi **IN DENTAL CARE Admin Dashboard**, mencakup **Frontend (ReactJS)**, **Backend (Node.js & Express.js)**, dan **Database (PostgreSQL)**.
 
 Fokus utama dokumen ini adalah memastikan kode yang ditulis **bersih (*clean code*)**, **konsisten**, **mudah dibaca (*readable*)**, serta **mudah dipahami dan dipelihara (*maintainable*)**.
 
@@ -13,7 +13,7 @@ Fokus utama dokumen ini adalah memastikan kode yang ditulis **bersih (*clean cod
 
 Tujuan penetapan konvensi penulisan kode ini adalah:
 1. **Keterbacaan Kode (Readability):** Memastikan kode mudah dipahami secara intuitif oleh seluruh anggota tim teknis tanpa memerlukan penjelasan lisan.
-2. **Konsistensi Basis Kode (Consistency):** Memastikan seluruh file pada frontend, backend, database, dan analitik data memiliki pola, struktur, serta gaya penulisan yang seragam seolah ditulis oleh satu orang pengembang.
+2. **Konsistensi Basis Kode (Consistency):** Memastikan seluruh file pada frontend, backend, dan database memiliki pola, struktur, serta gaya penulisan yang seragam seolah ditulis oleh satu orang pengembang.
 3. **Kemudahan Pemeliharaan (Maintainability):** Mempermudah proses *debugging*, penambahan fitur baru, serta *refactoring* di masa mendatang tanpa menimbulkan efek samping yang tidak terduga.
 4. **Efisiensi Kolaborasi & Code Review:** Menjadi tolok ukur objektif dalam proses peninjauan kode (*Code Review*) dan pengajuan *Pull Request* (PR).
 
@@ -73,7 +73,6 @@ Gunakan **Bahasa Inggris** untuk penamaan seluruh variabel, fungsi, berkas, komp
 | **Constants & Enum** | `UPPER_SNAKE_CASE` | `MAX_RESERVATION_PER_HOUR`, `APPOINTMENT_STATUS`, `DEFAULT_PAGE_SIZE` | Nilai statis yang nilainya tidak berubah. |
 | **Backend Files & Helpers** | `kebab-case` | `reservation-controller.js`, `emr-service.js`, `date-formatter.js` | Modul Express, utilitas, dan service. |
 | **PostgreSQL Tables & Columns** | `snake_case` | Tabel: `medical_records`, `doctor_schedules`<br>Kolom: `patient_id`, `created_at`, `tooth_region` | Nama tabel berbentuk jamak (*plural*). |
-| **Python Analytics** | `snake_case` | `df_patient_visits`, `clean_emr_records()`, `plot_monthly_revenue()` | Mengikuti konvensi resmi **PEP 8**. |
 
 ### 3.2. Penamaan yang Bermakna & Kontekstual
 
@@ -91,7 +90,6 @@ Untuk menjaga konsistensi visual di seluruh editor kode tim pengembang:
 
 * **Indentasi:**
   * Gunakan **2 spasi** untuk berkas JavaScript, JSX, JSON, CSS/Tailwind, dan Markdown.
-  * Gunakan **4 spasi** untuk berkas Python sesuai standar **PEP 8**.
   * Dilarang mencampur penggunaan *Tabs* dan *Spaces*.
 * **Batas Panjang Baris (Line Length):** Maksimal **80-100 karakter** per baris. Jika melebihi batas, pecah baris secara alami pada operator atau argumen fungsi.
 * **Titik Koma (Semicolons):** Gunakan *semicolons* (`;`) secara konsisten pada seluruh kode JavaScript dan Node.js untuk mencegah potensi ambigu pada *Automatic Semicolon Insertion (ASI)*.
@@ -227,21 +225,7 @@ Pengembangan backend menggunakan **Prisma ORM** untuk interaksi dengan PostgreSQ
 
 ---
 
-## 8. Data Analytics Conventions (Python & Jupyter Notebook)
-
-* **Standar PEP 8:** Seluruh skrip Python untuk analisis data klinik wajib mematuhi panduan gaya resmi **PEP 8**.
-* **Struktur Sel Notebook yang Rapi:** Setiap Jupyter Notebook harus disusun secara kronologis dengan alur yang jelas:
-  1. **Markdown Header:** Penjelasan ringkas mengenai tujuan analisis (misal: analisis tren tindakan EMR per kuartal).
-  2. **Impor Pustaka & Konfigurasi:** Sel khusus untuk impor dependensi (`pandas`, `matplotlib`, `seaborn`) dan konfigurasi visualisasi.
-  3. **Data Loading & Preprocessing:** Sel pembersihan dan pemformatan data.
-  4. **Exploratory Data Analysis (EDA) & Modeling:** Sel analisis inti.
-  5. **Kesimpulan & Ringkasan Temuan:** Markdown penutup yang merangkum insight bisnis bagi manajemen klinik.
-* **Penamaan DataFrame yang Deskriptif:** Hindari penamaan generik seperti `df`, `df1`, atau `data`. Gunakan nama yang spesifik seperti `df_reservations`, `df_emr_treatments`, atau `df_monthly_metrics`.
-* **Kerapian Visualisasi:** Setiap grafik visualisasi wajib memiliki judul (*title*), label sumbu X dan Y yang jelas, serta legenda jika memuat multi-kategori data.
-
----
-
-## 9. Comments & Documentation Standards
+## 8. Comments & Documentation Standards
 
 Kode yang bersih harus mampu menjelaskan dirinya sendiri (*self-documenting code*). Namun, dokumentasi tetap penting untuk menjelaskan logika bisnis yang kompleks:
 
@@ -260,20 +244,6 @@ Kode yang bersih harus mampu menjelaskan dirinya sendiri (*self-documenting code
   async function checkDoctorAvailability(doctorId, branchId, targetDate) {
     // Logika perhitungan kuota dokter
   }
-  ```
-* **Docstrings pada Python:** Setiap fungsi analitik wajib dilengkapi docstring bergaya Google atau NumPy:
-  ```python
-  def analyze_treatment_frequency(df_emr, min_occurrences=5):
-      """Menganalisis frekuensi tindakan medis gigi berdasarkan riwayat EMR.
-
-      Args:
-          df_emr (pd.DataFrame): DataFrame berisi rekam medis pasien.
-          min_occurrences (int): Batas minimal frekuensi tindakan untuk ditampilkan.
-
-      Returns:
-          pd.DataFrame: Tabel rangkuman tindakan terurut dari yang terbanyak.
-      """
-      # Logika analisis data EMR
   ```
 * **Larangan Kode Mati (*No Dead / Commented-Out Code*):** Dilarang membiarkan blok kode lama yang dikomentari di dalam repositori. Manfaatkan fitur riwayat komit Git jika ingin menelusuri implementasi sebelumnya.
 * **Penanda Tugas Terstandarisasi:**

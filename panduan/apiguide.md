@@ -1,6 +1,6 @@
 # Panduan Komunikasi & Integrasi API (`apiguide.md`)
 
-Dokumen ini menjadi panduan dan kontrak teknis resmi mengenai bagaimana aplikasi **Frontend (ReactJS)**, **Backend (Node.js & Express.js)**, dan **Layanan Eksternal / Modul Analitik (Python)** saling berkomunikasi dalam ekosistem **IN DENTAL CARE Admin Dashboard**.
+Dokumen ini menjadi panduan dan kontrak teknis resmi mengenai bagaimana aplikasi **Frontend (ReactJS)** dan **Backend (Node.js & Express.js)** saling berkomunikasi dalam ekosistem **IN DENTAL CARE Admin Dashboard**.
 
 ## 1. Tujuan
 
@@ -85,9 +85,8 @@ Penamaan titik akhir mengikuti konvensi **RESTful API** menggunakan kata benda j
 * `POST /emr` — Menyimpan catatan EMR baru setelah pemeriksaan.
 * `PUT /emr/:id` — Memperbarui catatan EMR (tercatat otomatis di log audit).
 
-### 5.6. Komunikasi Layanan Eksternal & Analitik
+### 5.6. Komunikasi Layanan Eksternal
 
-* **Modul Analitik (Python & Jupyter Notebook):** Berkomunikasi melalui koneksi baca-saja (*read-only*) langsung ke replika/tampilan basis data PostgreSQL (atau melalui titik akhir internal `GET /analytics/export` dengan header `X-Internal-API-Key` khusus jaringan lokal/VPN) untuk menarik himpunan data kunjungan, diagnosa, dan resep obat secara berkala.
 * **Layanan Eksternal (Persiapan Rilis v2.0 - Gerbang WhatsApp / Notifikasi):** Jika terintegrasi dengan layanan pihak ketiga, seluruh komunikasi keluar wajib melalui lapisan layanan (*service layer*) di Backend (tidak pernah langsung dari ReactJS) menggunakan pola *Webhook* dengan verifikasi tanda tangan digital (*HMAC Signature*).
 
 ## 6. Format Permintaan & Respons
@@ -192,8 +191,6 @@ Untuk menjaga stabilitas server dan mencegah penyalahgunaan API (seperti seranga
    * **Batas:** Maksimal **100 permintaan per 1 menit** per IP/pengguna.
 2. **Titik Akhir Autentikasi (`/api/v1/auth/login`):**
    * **Batas:** Maksimal **5 kali percobaan gagal per 15 menit** per IP.
-3. **Titik Akhir Ekspor & Analitik (`/api/v1/analytics/*`):**
-   * **Batas:** Maksimal **10 permintaan per 5 menit**.
 
 ### 8.1. Header Informasi Pembatasan Lalu Lintas
 

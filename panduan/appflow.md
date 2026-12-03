@@ -1,237 +1,244 @@
 # Alur Aplikasi & Siklus Pengguna (Application & User Flow)
 
-Dokumen ini mendefinisikan seluruh alur kerja operasional, perjalanan pengguna (*user journeys*), siklus hidup data, serta interaksi sistem antara **Frontend (ReactJS)**, **Backend (Node.js & Express.js)**, dan **Database (PostgreSQL)** pada ekosistem **IN DENTAL CARE Admin Dashboard**.
+Dokumen ini mendefinisikan seluruh alur kerja operasional, perjalanan pengguna (*user journeys*), siklus hidup data, serta interaksi sistem antara **Frontend (React 19 + Vite SPA)**, **Backend (Node.js & Express.js `/api/v1`)**, dan **Database (PostgreSQL + Prisma ORM)** pada **IN DENTAL CARE Admin Dashboard**.
 
-Dokumen ini berfungsi sebagai peta acuan bagi pengembang dan AI Agent untuk memahami urutan logika (*step-by-step logic*) di balik setiap aksi pengguna, mencegah ambiguitas alur kerja klinik gigi, serta menjadi jembatan antara [prd_in_dental_care_admin_dashboard.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/prd_in_dental_care_admin_dashboard.md), [apiguide.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/apiguide.md), dan [security.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/security.md).
+Dokumen ini menjadi peta acuan urutan logika (*step-by-step logic*) di balik setiap fitur yang telah dibangun, melengkapi [prd_in_dental_care_admin_dashboard.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/prd_in_dental_care_admin_dashboard.md), [system_architecture_document.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/system_architecture_document.md), [database.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/database.md), [apiguide.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/apiguide.md), dan [security.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/security.md).
 
 ---
 
-## 1. Peta Navigasi Global Berdasarkan Persona
+## 1. Peta Navigasi Global SPA
 
-Sistem membedakan alur navigasi dan hak akses antarmuka berdasarkan tiga persona utama sesuai spesifikasi PRD:
+Pada rilis **v1.0**, aplikasi menggunakan sistem login Admin tunggal (`user` table) dengan navigasi state-based SPA yang di-*lazy-load* melalui `App.jsx` dan disimpan di `sessionStorage` (`active_page`):
 
 ```mermaid
 flowchart TD
-    Login["Halaman Login (/login)"] --> AuthCheck{"Validasi Kredensial & Role"}
-    
-    AuthCheck -->|"Role: ADMIN (Front Office)"| AdminNav["Navigasi Admin:
-    - Ringkasan Utama
-    - Kelola Reservasi (CRUD)
-    - Kelola Jadwal Dokter
-    - Registrasi & Data Pasien
-    - Akses Awal EMR"]
-    
-    AuthCheck -->|"Role: DOCTOR (Pemeriksa)"| DoctorNav["Navigasi Dokter:
-    - Ringkasan Jadwal Praktik
-    - Antrean Pasien Hari Ini
-    - Form Input EMR Lengkap
-    - Riwayat Rekam Medis Pasien"]
-    
-    AuthCheck -->|"Role: OWNER (Manajer)"| OwnerNav["Navigasi Pemilik:
-    - Ringkasan Eksekutif Real-time
-    - Rekapitulasi Pasien Semua Cabang
-    - Audit Log Aktivitas Klinik"]
+    Start(["Buka Aplikasi Frontend"]) --> CheckToken{"Cek auth_token di sessionStorage"}
+    CheckToken -->|"Tidak Ada"| Login["Halaman Login (pages/login.jsx)"]
+    CheckToken -->|"Ada"| RestorePage["Pulihkan active_page dari sessionStorage<br/>(Default: dashboard)"]
+
+    Login -->|"Login Sukses"| Dashboard
+    RestorePage --> Dashboard
+
+    subgraph SPA["Navigasi Sidebar Admin (components/sidebar.jsx)"]
+        Dashboard["Ringkasan Utama<br/>(pages/dashboard.jsx)"]
+        Reservasi["Kelola Reservasi<br/>(pages/reservasi.jsx)"]
+        Dokter["Kelola Dokter<br/>(pages/dokter.jsx)"]
+        EMR["EMR<br/>(pages/EMR.jsx)"]
+    end
+
+    Dashboard <-->|"Klik Menu Sidebar / 'Lihat Semua ->'"| Reservasi
+    Dashboard <-->|"Klik Menu Sidebar"| Dokter
+    Dashboard <-->|"Klik Menu Sidebar"| EMR
+    SPA -->|"Klik Profil Admin -> Logout -> ConfirmModal"| LogoutAction["POST /api/v1/auth/logout &<br/>clearAuthSession() -> Kembali ke Login"]
 ```
 
 ---
 
-## 2. Alur 1: Autentikasi, Verifikasi Token, & Manajemen Sesi
+## 2. Alur 1: Autentikasi, Verifikasi Token JWT, & Manajemen Sesi
 
-Alur ini mengamankan pintu masuk sistem dashboard sesuai kebutuhan **FR-1**, **US-1**, dan standar keamanan pada [security.md](file:///c:/Users/ASUS/OneDrive/Documents/GitHub/DentalCare-Dashboard/panduan/security.md).
+Alur ini mengamankan akses masuk ke dashboard sesuai **FR-1**, **US-1**, dan implementasi pada `login.jsx`, `utils/auth.js`, `auth-controller.js`, `middleware/auth.js`, serta `middleware/rateLimiter.js`.
 
-### 2.1. Alur Kerja Login & Pengalihan Sesi
+### 2.1. Alur Kerja Login & Penyimpanan Sesi
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Pengguna (Admin/Dokter/Pemilik)
-    participant UI as ReactJS Frontend
-    participant API as Express.js Backend
-    participant DB as PostgreSQL Database
+    actor Admin as Admin Klinik
+    participant UI as React Frontend (login.jsx)
+    participant API as Express.js (/api/v1/auth/login)
+    participant DB as PostgreSQL (tabel user)
 
-    User->>UI: Membuka dashboard & mengisi Email + Password
-    UI->>API: POST /api/v1/auth/login (Payload: email, password)
-    Note over API: Rate Limiter Cek (Max 5x gagal / 15 menit)
-    API->>DB: Query user berdasarkan email
-    DB-->>API: Mengembalikan hash password & data role
-    Note over API: Komparasi password menggunakan bcrypt
-    alt Password Cocok
-        API-->>UI: 200 OK + JWT Access Token + HttpOnly Cookie + User Info (Role)
-        UI->>UI: Simpan status auth & arahkan ke halaman sesuai Role
-    else Kredensial Salah
-        API->>DB: Catat percobaan gagal ke tabel audit_logs
-        API-->>UI: 401 Unauthorized ("Email atau password salah")
-        UI->>User: Tampilkan toast alert error
+    Admin->>UI: Isi Email & Password lalu klik "Login"
+    Note over UI: Validasi format email & field wajib di client
+    UI->>API: POST /api/v1/auth/login (email lowercase, password)
+    Note over API: loginRateLimiter: maks 5x gagal / 15 menit per IP
+    API->>DB: prisma.user.findUnique({ where: { email } })
+    DB-->>API: Mengembalikan record user (id, email, password_hash)
+    Note over API: Verifikasi bcrypt.compare(password, user.password_hash)
+    alt Kredensial Valid
+        API-->>UI: 200 OK + { token (JWT HS256, 24h), user: { id, email } }
+        UI->>UI: saveAuthSession(token, user.email) ke sessionStorage
+        UI->>UI: Set active_page='dashboard' & pindah ke Dashboard
+    else Kredensial Salah (401)
+        API-->>UI: 401 Unauthorized ("Email atau password yang Anda masukkan salah.")
+        UI->>Admin: Tampilkan pesan error di bawah input password
+    else Melebihi Batas Percobaan (429)
+        API-->>UI: 429 Too Many Requests
+        UI->>Admin: Tampilkan alert tunggu 15 menit
     end
 ```
 
-### 2.2. Aturan Sesi & Route Protection
-* **Pengecekan Token Berkala:** Setiap perpindahan tab atau pengiriman request API menyertakan header `Authorization: Bearer <token>`.
-* **Token Expired (401):** Jika token kedaluwarsa, axios interceptor di ReactJS otomatis menghapus state lokal pengguna dan mengalihkan layar ke `/login` dengan notifikasi *"Sesi Anda telah berakhir, silakan masuk kembali."*
+### 2.2. Aturan Sesi, Proteksi Endpoint, & Logout
+* **Penyimpanan Sesi (`sessionStorage`):** Token (`auth_token`), email (`user_email`), dan halaman aktif (`active_page`) disimpan di `sessionStorage`, sehingga sesi otomatis bersih ketika tab atau browser ditutup.
+* **Header Otorisasi:** Setiap request API dari halaman `dashboard.jsx`, `reservasi.jsx`, `dokter.jsx`, dan `EMR.jsx` menyertakan header `Authorization: Bearer <token>`.
+* **Penanganan `401 Unauthorized`:** Jika token tidak ditemukan di `sessionStorage` atau server merespons `401`, fungsi `onLogout` dipanggil untuk membersihkan `sessionStorage` dan mengembalikan pengguna ke halaman `Login`.
+* **Logout Manual:** Melalui dropdown profil **Admin** pada `PageHeader`, pengguna mengonfirmasi melalui `ConfirmModal` -> memanggil `POST /api/v1/auth/logout` -> `clearAuthSession()`.
+* **Sliding Session Endpoint:** Backend juga menyediakan `POST /api/v1/auth/refresh` (dilindungi `authenticateToken`) untuk menerbitkan token baru apabila dibutuhkan perpanjangan sesi aktif.
 
 ---
 
-## 3. Alur 2: Manajemen Reservasi & Penjadwalan Dokter
+## 3. Alur 2: Ringkasan Utama Dashboard & Pemantauan Real-Time
 
-Alur ini memusatkan pencatatan reservasi pasien (baik dari pesan WhatsApp maupun pasien datang langsung / *walk-in*) serta mengatur kuota praktik dokter lintas cabang sesuai **FR-3**, **FR-6**, **US-3**, dan **US-4**.
-
-### 3.1. Alur Pendaftaran Reservasi Baru
+Alur utama halaman awal pasca-login (`pages/dashboard.jsx` dan `controllers/dashboard-controller.js`) sesuai **FR-2**, **FR-5**, dan **US-2**, **US-7**.
 
 ```mermaid
 flowchart TD
-    Start(["Pasien Menghubungi Klinik (WA / Walk-in)"]) --> AdminOpen["Admin membuka menu 'Kelola Reservasi'"]
-    AdminOpen --> ClickAdd["Klik tombol '+ Tambah Reservasi'"]
-    ClickAdd --> InputPatient{"Pasien Sudah Terdaftar?"}
-    
-    InputPatient -->|"Ya (Pasien Lama)"| SearchPatient["Ketik Nama / No. Rekam Medis pada Autocomplete"]
-    InputPatient -->|"Tidak (Pasien Baru)"| CreatePatient["Isi Data Pasien Baru:
-    - Nama Lengkap
-    - No. Telepon
-    - Tanggal Lahir & Jenis Kelamin"]
-    
-    SearchPatient --> SelectBranchDoctor["Pilih Cabang Klinik & Dokter Pemeriksa"]
-    CreatePatient --> SelectBranchDoctor
-    
-    SelectBranchDoctor --> SelectDate["Pilih Tanggal & Sesi Jam Praktik"]
-    SelectDate --> CheckQuota{"Sistem Cek Kuota & Bentrok Jadwal"}
-    
-    CheckQuota -->|"Kuota Penuh / Bentrok"| ShowWarning["Tampilkan Peringatan Kuota Penuh / Saran Jam Lain"]
-    ShowWarning --> SelectDate
-    
-    CheckQuota -->|"Tersedia"| ConfirmSave["Admin Klik 'Konfirmasi Simpan'"]
-    ConfirmSave --> APISave["POST /api/v1/reservations"]
-    APISave --> DBInsert[("Insert ke tabel reservations (Status: SCHEDULED)")]
-    DBInsert --> GenerateQueue["Sistem generate Nomor Antrean Kunjungan"]
-    GenerateQueue --> RefreshTable["Tabel Reservasi Terbarui & Kirim Konfirmasi ke Pasien"]
-    RefreshTable --> End(["Reservasi Berhasil Dicatat (<30 Detik)"])
+    OpenDash(["Halaman Ringkasan Utama Dibuka"]) --> FetchParallel["Fetch Paralel dengan Bearer JWT:<br/>1. GET /api/v1/dashboard/summary<br/>2. GET /api/v1/dokter<br/>3. GET /api/v1/rekam-medis"]
+    FetchParallel --> ComputeLive["Sinkronisasi Real-Time:<br/>- Hitung Dokter Praktik Hari Ini (calculateDoctorStatus)<br/>- Olah Tren EMR (Diagnosa, Regio, Tindakan)"]
+    ComputeLive --> RenderUI["Render Komponen Dashboard:<br/>1. Stat Card 1: Jadwal Kunjungan Hari Ini (Appointment & Reschedule)<br/>2. Stat Card 2: Dokter Praktik Hari Ini (count-up animation)<br/>3. Grafik Batang Tren Pelayanan Medis (Tab: Diagnosa | Regio | Tindakan)<br/>4. Card Riwayat Aktivitas Harian (In-Memory, reset 00:00)<br/>5. Tabel Daftar Reservasi Pasien (Pagination 5 baris + link 'Lihat Semua ->')"]
+    RenderUI --> AutoSync["Auto Silent Refresh:<br/>- Event window 'focus' & 'visibilitychange'<br/>- Interval polling setiap 8 detik"]
+    AutoSync --> FetchParallel
 ```
 
-### 3.2. Alur Reschedule & Pembatalan (Cancellation)
-1. **Penjadwalan Ulang (Reschedule):**
-   * Admin membuka detail reservasi $\rightarrow$ klik **"Reschedule"**.
-   * Admin memilih tanggal/jam baru dokter yang sama atau mengganti dokter lain.
-   * Backend memverifikasi ketersediaan jadwal baru $\rightarrow$ memperbarui status reservasi menjadi `RESCHEDULED`.
-2. **Pembatalan (Cancel):**
-   * Pasien konfirmasi batal $\rightarrow$ Admin mengubah status menjadi `CANCELLED`.
-   * Sistem otomatis mengembalikan kuota dokter pada slot waktu yang dibatalkan.
+**Detail Pemrosesan Tren & Log Aktivitas:**
+* **Grafik Batang Tren Pelayanan Medis:** Mengelompokkan seluruh data `rekam_medis` berdasarkan frekuensi terbanyak. Khusus tab **Regio (Gigi)**, nilai regio yang dipisah tanda koma atau titik koma (misal `"16, 21"`) dipecah secara individual sebelum dihitung frekuensinya.
+* **Riwayat Aktivitas (`activity-logger.js`):** Setiap aksi `POST`, `PUT`, dan `DELETE` pada modul Reservasi, Dokter, dan EMR mencatat log harian (*in-memory*, maks. 50 entri) dengan badge status **`Tambah`**, **`Pembaruan`**, atau **`Menghapus`**, serta otomatis ter-reset setiap pukul `00:00`.
 
 ---
 
-## 4. Alur 3: Kunjungan Pasien & Pengisian Rekam Medis Elektronik (EMR)
+## 4. Alur 3: Manajemen Dokter & Jadwal Praktik Cabang Muchtar
 
-Alur inti klinis dokter untuk memeriksa pasien dan mencatat riwayat medis secara real-time sesuai **FR-7**, **US-5**, dan **US-6**.
+Alur pengelolaan master data dokter dan jadwal praktik 7 hari (`pages/dokter.jsx`, `components/modals.jsx` -> `DoctorModal`, `utils/doctorStatus.js`, dan `controllers/dokter-controller.js`) sesuai **FR-6** dan **US-4**.
 
 ```mermaid
 flowchart TD
-    PatientArrives(["Pasien Tiba di Klinik"]) --> AdminCheckin["Admin klik tombol 'Check-In' pada Reservasi"]
-    AdminCheckin --> StatusInWaiting["Status Reservasi berubah menjadi: CHECKED_IN (Dalam Antrean)"]
-    
-    StatusInWaiting --> DoctorCalls["Dokter memanggil pasien & klik 'Mulai Pemeriksaan'"]
-    DoctorCalls --> StatusInConsultation["Status Reservasi berubah menjadi: IN_CONSULTATION"]
-    DoctorCalls --> OpenEMR["Sistem membuka Form EMR Pasien"]
-    
-    OpenEMR --> FetchHistory["Sistem memuat riwayat medis pasien sebelumnya (<10 detik)"]
-    FetchHistory --> Consultation["Dokter melakukan konsultasi & tindakan medis"]
-    
-    Consultation --> FillAnamnesa["1. Input Anamnesa (Keluhan & Riwayat)"]
-    FillAnamnesa --> SelectToothRegion["2. Pilih Regio Gigi / Odontogram (misal: 11, 16, 46)"]
-    SelectToothRegion --> FillTreatment["3. Input Tindakan Medis (Scaling, Tambal, dll.)"]
-    FillTreatment --> FillPrescription["4. Input Resep Obat & Rencana Terapi Lanjutan"]
-    
-    FillPrescription --> ClickSave["Dokter klik tombol 'Simpan & Selesaikan Rekam Medis'"]
-    ClickSave --> SecurityValidation{"Validasi Sanitasi Input & RBAC Server"}
-    
-    SecurityValidation -->|"Lolos"| SaveEMR[("1. Insert ke medical_records
-    2. Update reservations status -> COMPLETED
-    3. Catat audit_logs PostgreSQL")]
-    
-    SaveEMR --> ToastSuccess["Tampilkan Notifikasi Berhasil & Dialog Ringkasan"]
-    ToastSuccess --> FinishConsultation(["Kunjungan Selesai & Pasien Pulang"])
+    OpenDoc(["Buka Menu 'Kelola Dokter'"]) --> LoadDoc["GET /api/v1/dokter"]
+    LoadDoc --> RenderGrid["Tampilkan Grid 3 Kolom Card Dokter<br/>(Status Real-Time: Aktif / Tidak Aktif + Jadwal Cabang Muchtar)"]
+
+    RenderGrid -->|"Klik 'Tambah Dokter +'"| OpenAddModal["Buka DoctorModal (Tambah Dokter Baru)"]
+    RenderGrid -->|"Klik Tombol Edit"| OpenEditModal["Buka DoctorModal (Update Data Dokter)"]
+    RenderGrid -->|"Klik Tombol Hapus"| ConfirmDel["Tampilkan ConfirmModal Peringatan Cascade Delete"]
+
+    OpenAddModal --> FillDoc["Isi Nama Lengkap, Spesialisasi,<br/>& Centang Hari Aktif (Senin-Minggu) + Jam Mulai & Selesai"]
+    OpenEditModal --> FillDoc
+
+    FillDoc --> ValidateFE{"Validasi Frontend:<br/>Field wajib terisi, ada perubahan (saat edit),<br/>& belum ada nama dokter duplikat?"}
+    ValidateFE -->|"Gagal / Duplikat / Tanpa Perubahan"| ShowErrToast["Tampilkan Error di Modal atau Toast Peringatan"]
+    ValidateFE -->|"Lolos"| CallDocAPI["POST /api/v1/dokter atau PUT /api/v1/dokter/:id<br/>(Simpan jadwal_json + cabang='Muchtar')"]
+    CallDocAPI -->|"409 DUPLICATE_DATA"| ShowErrToast
+    CallDocAPI -->|"200 / 201 OK"| UpdateDocList["Perbarui Grid Dokter, Catat Log Aktivitas, & Tampilkan Toast Sukses"]
+
+    ConfirmDel -->|"Konfirmasi 'Ya, Hapus'"| DeleteDocAPI["DELETE /api/v1/dokter/:id"]
+    DeleteDocAPI --> CascadeDB[("PostgreSQL CASCADE hapus reservasi & rekam_medis terkait +<br/>Backend bersihkan orphan record di tabel pasien")]
+    CascadeDB --> UpdateDocList
 ```
+
+**Aturan Status Real-Time Dokter (`calculateDoctorStatus`):**
+* Dokter berstatus **`Aktif`** hanya jika dokter memiliki entri jadwal pada hari ini (berdasarkan hari sistem lokal) **dan** waktu saat ini (`currentMinutes`) belum melewati jam selesai praktik (`totalEndMinutes`) pada hari tersebut.
+* Jika tidak ada jadwal hari ini atau jam praktik hari ini telah lewat, badge card dokter otomatis berubah menjadi **`Tidak Aktif`**.
 
 ---
 
-## 5. Alur 4: Pemantauan Operasional & Audit Log oleh Pemilik Klinik
+## 5. Alur 4: Manajemen Reservasi & Dokter Pengganti
 
-Alur bagi Pemilik Klinik / Manajer untuk memantau performa harian dan keamanan sistem sesuai kebutuhan **Persona 3** dan **US-2**.
+Alur pencatatan, pembaruan, pengalihan dokter pengganti, serta penghapusan reservasi (`pages/reservasi.jsx`, `components/modals.jsx` -> `ReservationModal`, dan `controllers/reservasi-controller.js`) sesuai **FR-6** dan **US-3**.
 
-```mermaid
-flowchart LR
-    OwnerLogin["Pemilik Klinik Login"] --> ExecutiveDashboard["Dashboard Utama"]
-    
-    ExecutiveDashboard --> Metric1["Lihat Rekap Harian:
-    - Total Pasien Selesai vs Batal
-    - Utilisasi Dokter Praktik"]
-    
-    ExecutiveDashboard --> BranchFilter["Filter Berdasarkan Cabang Klinik"]
-    
-    ExecutiveDashboard --> AuditLogMenu["Buka Menu 'Audit Log Keamanan'"]
-    AuditLogMenu --> ViewAudit["Melihat Riwayat Mutasi Data:
-    - Pembuatan & Perubahan EMR
-    - Riwayat Login Berhasil/Gagal
-    - Perubahan Jadwal Dokter"]
-```
-
----
-
-## 6. Alur 5: Siklus Modul Analitik Data (Python & Jupyter Notebook)
-
-Alur ekstraksi dan pengolahan data klinik untuk menghasilkan wawasan bisnis mendalam sesuai **FR-5** dan **US-7**.
+### 5.1. Alur Tambah & Update Reservasi (Termasuk Dokter Pengganti)
 
 ```mermaid
 flowchart TD
-    StartAnalytics(["Jadwal Analisis Data Berkala"]) --> ConnectDB["Jalankan skrip Python: Koneksi PostgreSQL (Kredensial Read-Only)"]
-    ConnectDB --> QueryData["Ekstraksi Data Transaksional (reservations & medical_records)"]
-    QueryData --> Masking["De-identifikasi Data: Masking Nama Pasien & Nomor Telepon (PII Anonymization)"]
-    Masking --> DataProcessing["Pemrosesan Data dengan Pandas:
-    - Agregasi tren diagnosa dan tindakan gigi
-    - Frekuensi resep obat terbanyak
-    - Pola jam sibuk kunjungan per cabang"]
-    DataProcessing --> Visualization["Generasi Grafik Visualisasi (Matplotlib / Seaborn)"]
-    Visualization --> SaveInsight["Simpan Ringkasan Laporan & Bersihkan Output Sel Notebook"]
-    SaveInsight --> EndAnalytics(["Laporan Tren Siap Ditinjau Pemilik Klinik"])
+    StartRes(["Buka Menu 'Kelola Reservasi'"]) --> LoadRes["GET /api/v1/reservasi & GET /api/v1/reservasi/doctors"]
+    LoadRes --> TableRes["Tampilkan Tabel Reservasi (5 baris/halaman)<br/>dengan Search Nama Pasien & Filter Status (Semua | Appointment | Reschedule)"]
+
+    TableRes -->|"Klik 'Tambah Reservasi +'"| ModalAdd["Buka ReservationModal (Tambah)"]
+    TableRes -->|"Klik Tombol Edit"| ModalEdit["Buka ReservationModal (Edit)<br/>Field Nama Pasien dikunci (disabled)"]
+
+    ModalAdd --> InputDate["Isi Nama Pasien, Pilih Tanggal Kunjungan & Waktu Kunjungan"]
+    InputDate --> FilterDoc["Sistem otomatis memfilter dropdown Dokter:<br/>Hanya dokter status 'Aktif' yang punya jadwal di hari tanggal tersebut"]
+    FilterDoc --> SelectDocStatus["Pilih Dokter & Status ('Appointment' / 'Reschedule')"]
+
+    ModalEdit --> EditFields["Ubah Tanggal / Waktu / Dokter / Status"]
+    EditFields --> CheckSub{"Dokter Berhalangan?<br/>(Centang 'Dokter Pengganti')"}
+    CheckSub -->|"Ya"| PickBackup["Pilih Dokter Pengganti dari semua dokter lain<br/>(tanpa filter hari jadwal)"]
+    CheckSub -->|"Tidak"| FilterDoc
+
+    SelectDocStatus --> ValidateRes
+    PickBackup --> ValidateRes{"Validasi Duplikasi & Perubahan Data"}
+
+    ValidateRes -->|"Duplikat / Tanpa Perubahan"| ResErr["Tampilkan Error / Toast Peringatan"]
+    ValidateRes -->|"Valid"| SaveResAPI["POST /api/v1/reservasi atau PUT /api/v1/reservasi/:id"]
+    SaveResAPI -->|"Backend cek/buat pasien + cek duplikasi (409)"| DBRes[("Simpan ke tabel reservasi & pasien<br/>+ Catat Log Aktivitas Harian")]
+    DBRes --> RefreshTable["Urutkan ulang daftar (tanggal DESC, id DESC) & Toast Sukses"]
 ```
+
+### 5.2. Alur Hapus Reservasi & Aturan Retensi Pasien/EMR
+1. Admin menekan tombol **Hapus** pada baris reservasi $\rightarrow$ konfirmasi melalui `ConfirmModal`.
+2. Backend (`DELETE /api/v1/reservasi/:id`) memeriksa apakah pasien tersebut memiliki data di tabel `rekam_medis` (`emrCount`) dan reservasi lain (`otherReservasiCount`).
+3. Setelah baris reservasi dihapus:
+   * **Jika pasien SUDAH memiliki riwayat EMR (`emrCount > 0`):** Data `pasien` dan seluruh riwayat EMR tetap dipertahankan.
+   * **Jika pasien BELUM memiliki EMR (`emrCount === 0`) dan tidak punya reservasi lain:** Profil `pasien` ikut dihapus otomatis agar tidak muncul pada daftar pilihan pasien di form input EMR.
+
+---
+
+## 6. Alur 5: Pencatatan, Filter, & Ekspor Rekam Medis Elektronik (EMR)
+
+Alur inti pencatatan medis, validasi keamanan, pencarian riwayat, serta unduh Excel (`.xlsx`) pada `pages/EMR.jsx` dan `controllers/rekam-medis-controller.js` sesuai **FR-5**, **FR-7**, dan **US-5**, **US-6**.
+
+```mermaid
+flowchart TD
+    OpenEMR(["Buka Menu 'EMR'"]) --> LoadEMR["Fetch Paralel:<br/>1. GET /api/v1/rekam-medis<br/>2. GET /api/v1/dokter<br/>3. GET /api/v1/rekam-medis/patients"]
+    LoadEMR --> FormTop["Form Input / Update In-Place (Bagian Atas)"]
+
+    FormTop --> SelectPatient["Ketik / Pilih Pasien dari Combobox<br/>(Hanya pasien yang punya reservasi)"]
+    SelectPatient --> CheckReschedule{"Status Reservasi Terakhir<br/>adalah 'Reschedule'?"}
+
+    CheckReschedule -->|"Ya"| BlockEMR["Opsi disabled + Tampilkan Alert:<br/>Pasien berstatus Reschedule belum dapat mengisi EMR"]
+    CheckReschedule -->|"Tidak (Appointment)"| AutoFillLock["Auto-fill Tanggal Pemeriksaan & Dokter Pemeriksa<br/>lalu kunci kedua field tersebut (isPatientLocked = true)"]
+
+    AutoFillLock --> FillClinical["Isi Field Wajib Klinis:<br/>- Regio (Gigi) (pisah koma jika >1, misal: 16, 21)<br/>- Anamnesa (Diagnosa)<br/>- Tindakan Pelayanan<br/>- PF (Resep)<br/>- Terapi (Prosedur)"]
+    FillClinical --> PreSubmit["Klik 'Simpan EMR +' atau 'Simpan Perubahan'"]
+    PreSubmit --> ValidFE{"Validasi Frontend:<br/>Field terisi, bukan Reschedule,<br/>ada perubahan (mode edit), & tidak duplikat?"}
+    ValidFE -->|"Gagal"| ShowFormErr["Tampilkan Pesan Error / Toast & Reset jika tanpa perubahan"]
+    ValidFE -->|"Lolos"| ConfirmEMR["Buka ConfirmModal ('Ya, Simpan' / 'Ya, Perbarui')"]
+
+    ConfirmEMR -->|"Konfirmasi"| CallEMRAPI["POST /api/v1/rekam-medis atau PUT /api/v1/rekam-medis/:id"]
+    CallEMRAPI --> SecurityBE["Backend: sanitizeText() anti-XSS,<br/>guard Reschedule, cek duplikasi (409)"]
+    SecurityBE -->|"200 / 201 OK"| UpdateEMRUI["Simpan ke tabel rekam_medis, catat log aktivitas,<br/>pindahkan row ke atas tabel, reset form & scroll ke tabel"]
+```
+
+**Alur Pencarian, Edit *In-Place*, Hapus, & Ekspor Excel (Bagian Bawah Halaman EMR):**
+1. **Pencarian & Multi-Filter:** Admin dapat memfilter tabel riwayat EMR berdasarkan kata kunci menyeluruh (pasien, dokter, diagnosa, tindakan, terapi, resep, regio, tanggal), rentang tanggal (`startDate`–`endDate`), dropdown pasien yang dapat dicari (gabungan pasien reservasi + pasien lama dari riwayat EMR), dropdown dokter, serta tombol **Reset Filter**.
+2. **Edit *In-Place*:** Klik tombol **Edit** pada salah satu baris tabel $\rightarrow$ data dimuat langsung ke form bagian atas (`editingId` aktif, field pasien dikunci sementara tanggal & dokter dapat diubah) $\rightarrow$ halaman otomatis scroll ke atas.
+3. **Hapus EMR:** Klik tombol **Hapus** $\rightarrow$ `ConfirmModal` $\rightarrow$ `DELETE /api/v1/rekam-medis/:id` (jika pasien sudah tidak punya reservasi maupun EMR tersisa, profil `pasien` ikut dibersihkan).
+4. **Unduh Excel (`.xlsx`):** Klik tombol **Unduh Excel** $\rightarrow$ aplikasi melakukan *lazy load* `xlsx-js-style` dan mengekspor seluruh data `filteredEmrList` yang sedang aktif ke file `Laporan_Rekam_Medis_EMR_YYYY-MM-DD.xlsx` lengkap dengan header klinik, metadata tanggal unduh, styling sel, serta baris total rekapitulasi.
 
 ---
 
 ## 7. Diagram Mesin Status Data (State Machine Diagrams)
 
-### 7.1. Siklus Hidup Status Reservasi Pasien (`reservations.status`)
+### 7.1. Siklus Status Reservasi (`reservasi.status`)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> SCHEDULED: Admin membuat reservasi baru
-    SCHEDULED --> RESCHEDULED: Pasien meminta ganti jadwal
-    RESCHEDULED --> SCHEDULED: Jadwal baru terkonfirmasi
-    SCHEDULED --> CHECKED_IN: Pasien tiba di klinik (Check-In)
-    SCHEDULED --> CANCELLED: Pasien membatalkan janji
-    
-    CHECKED_IN --> IN_CONSULTATION: Dokter memanggil pasien ke ruang praktik
-    IN_CONSULTATION --> COMPLETED: Dokter selesai memeriksa & simpan EMR
-    
-    COMPLETED --> [*]
-    CANCELLED --> [*]
+    [*] --> Appointment: Admin membuat reservasi baru (default)
+    Appointment --> Reschedule: Admin mengubah status menjadi Reschedule
+    Reschedule --> Appointment: Admin mengonfirmasi ulang jadwal menjadi Appointment
+    Appointment --> [*]: Reservasi dihapus oleh Admin
+    Reschedule --> [*]: Reservasi dihapus oleh Admin
 ```
 
-### 7.2. Siklus Hidup Rekam Medis Elektronik (`medical_records.status`)
+> **Catatan Aturan Bisnis:** Pasien dengan status reservasi terakhir `Reschedule` tidak diizinkan dibuatkan catatan EMR baru sampai statusnya diubah kembali ke `Appointment`.
+
+### 7.2. Siklus Status Real-Time Dokter (`dokter`)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> IN_PROGRESS: Dokter mulai mengisi form EMR pasien
-    IN_PROGRESS --> FINALIZED: Dokter klik 'Simpan & Selesaikan'
-    FINALIZED --> AMENDED: Dokter menambahkan koreksi catatan medis (dengan log audit)
-    FINALIZED --> [*]
-    AMENDED --> [*]
+    [*] --> Aktif: Dokter punya jadwal hari ini & jam sekarang <= jam selesai praktik
+    [*] --> Tidak_Aktif: Tidak ada jadwal hari ini atau jam praktik sudah lewat
+    Aktif --> Tidak_Aktif: Waktu melewati jam selesai praktik hari ini / jadwal hari ini dihapus
+    Tidak_Aktif --> Aktif: Memasuki hari praktik berikutnya atau jadwal diperbarui
 ```
 
 ---
 
 ## 8. Penanganan Skenario Tepi & Error Operasional (Edge Cases)
 
-| Skenario Anomali / Tepi | Dampak pada Sistem | Prosedur Solusi Sistem (Fallback & Recovery) |
+| Skenario Tepi / Anomali | Perilaku & Dampak Sistem | Mekanisme Penanganan pada Aplikasi |
 | :--- | :--- | :--- |
-| **Dokter Berhalangan Mendadak** | Jadwal praktik aktif memiliki 10 reservasi pasien hari itu. | Sistem menandai dokter sebagai `UNAVAILABLE`. Admin menerima notifikasi peringatan untuk melakukan *mass-reschedule* atau pengalihan pasien ke dokter pengganti di cabang yang sama. |
-| **Koneksi Internet Terputus Saat Input EMR** | Form EMR yang sedang diisi berisiko hilang. | Frontend ReactJS menerapkan penyimpanan sementara di *Local Cache/IndexedDB*. Saat koneksi pulih, tombol simpan aktif kembali tanpa kehilangan data anamnesa/resep. |
-| **Sesi Token Habis Saat Form EMR Terbuka** | Request simpan ditolak dengan status HTTP `401`. | Modal autentikasi ulang (*Re-authentication modal*) muncul di atas form EMR tanpa melakukan reload halaman, sehingga data yang sudah diketik tidak hilang. |
-| **Pasien Walk-in Tanpa Kontak WA** | Data nomor telepon kosong. | Sistem mengizinkan kolom kontak opsional dengan mencentang opsi *"Pasien Walk-in Offline"*, namun ID pasien dan nomor rekam medis tetap dibuat otomatis di PostgreSQL. |
-
+| **Dokter Berhalangan Mendadak** | Dokter utama yang terjadwal di reservasi tidak dapat hadir, sementara jadwal hari itu tidak cocok dengan dokter lain. | Pada mode **Edit** di `ReservationModal`, admin mencentang opsi **"Dokter Pengganti"** untuk memilih dokter lain dari seluruh daftar dokter (`backupDoctors`) tanpa dibatasi filter jadwal hari. |
+| **Tidak Ada Dokter Praktik di Tanggal Terpilih** | Tanggal yang dipilih jatuh pada hari di mana tidak ada dokter yang memiliki jadwal praktik aktif. | Dropdown dokter tetap nonaktif/kosong dengan pesan peringatan: *"Tidak ada dokter yang memiliki jadwal praktik di hari [Hari]. Silakan pilih tanggal kunjungan lain."* |
+| **Input EMR untuk Pasien Berstatus `Reschedule`** | Pasien belum memiliki kepastian jadwal kedatangan. | Nama pasien ditandai badge `Reschedule` dan `disabled` pada dropdown form EMR; jika dipaksa lewat ketikan/API, UI dan backend (`400 VALIDATION_ERROR`) menolak penyimpanan. |
+| **Duplikasi Data (Dokter / Reservasi / EMR)** | Risiko data ganda akibat klik berulang atau penginputan ulang data identik. | Validasi duplikasi dilakukan di frontend dan backend (`409 DUPLICATE_DATA`) dengan pesan spesifik serta pencegahan simpan jika tidak ada perubahan saat edit. |
+| **Token JWT Hilang / Kedaluwarsa (`401`)** | API menolak akses dengan status `401 Unauthorized`. | Frontend memanggil `clearAuthSession()` untuk membersihkan `sessionStorage` dan mengarahkan tampilan kembali ke halaman **Login**. |
+| **Server Backend Tidak Terjangkau / Gagal Load** | Request `fetch` gagal atau timeout. | Banner error merah muncul di atas konten halaman disertai tombol **"Coba Lagi"** untuk memicu fetch ulang tanpa perlu me-reload seluruh tab. |
+| **Penghapusan Reservasi pada Pasien yang Sudah Memiliki EMR** | Riwayat medis pasien tidak boleh ikut hilang hanya karena reservasi dihapus. | `DELETE /api/v1/reservasi/:id` mengecek `emrCount`; jika `emrCount > 0`, profil `pasien` dan seluruh `rekam_medis` dipertahankan (`emrRetained: true`). |
