@@ -38,13 +38,13 @@ export default function Pagination({
             </p>
 
             {/* Tombol Navigasi Halaman */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-center flex-wrap gap-1.5">
                 {/* Tombol Sebelumnya */}
                 <button
                     type="button"
                     onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
-                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer"
+                    className="p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer"
                     title="Halaman Sebelumnya"
                 >
                     <ChevronLeftIcon className="w-3.5 h-3.5" />
@@ -52,7 +52,7 @@ export default function Pagination({
                 </button>
 
                 {/* Tombol Nomor Halaman */}
-                <div className="flex items-center gap-1">
+                <div className="flex items-center flex-wrap justify-center gap-1">
                     {getPageNumbers().map((page) => {
                         const isActive = page === currentPage
                         return (
@@ -76,7 +76,7 @@ export default function Pagination({
                     type="button"
                     onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
-                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer"
+                    className="p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer"
                     title="Halaman Selanjutnya"
                 >
                     <span className="hidden sm:inline text-xs font-medium">Selanjutnya</span>

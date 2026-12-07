@@ -73,15 +73,15 @@ export default function Login({ onLoginSuccess }) {
                 // Tangani error spesifik dari API (401, 400, 429, dll)
                 if (response.status === 429) {
                     setGeneralError('Terlalu banyak percobaan login. Silakan coba lagi setelah 15 menit.')
-                } else if (response.status === 401) {
-                    // Kredensial password salah
-                    setPasswordError('Password yang Anda masukkan salah.')
                 } else if (result?.error?.details && result.error.details.length > 0) {
-                    // Validasi dari backend
+                    // Validasi / error spesifik field dari backend (email atau password)
                     result.error.details.forEach((det) => {
-                        if (det.field === 'email') setEmailError(det.issue || 'Format Email Tidak Sesuai')
-                        if (det.field === 'password') setPasswordError(det.issue || 'Password tidak boleh kosong.')
+                        if (det.field === 'email') setEmailError(det.issue || 'Email yang dimasukkan salah')
+                        if (det.field === 'password') setPasswordError(det.issue || 'Password yang Anda masukkan salah.')
                     })
+                } else if (response.status === 401) {
+                    // Fallback kredensial salah
+                    setPasswordError(result?.error?.message || 'Password yang Anda masukkan salah.')
                 } else {
                     setPasswordError(result?.error?.message || 'Password yang Anda masukkan salah.')
                 }
@@ -110,44 +110,44 @@ export default function Login({ onLoginSuccess }) {
     }
 
     return (
-        <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#e8ecef] font-['Poppins'] select-none">
+        <div className="min-h-[100dvh] w-full flex flex-col lg:flex-row items-center justify-center lg:items-stretch bg-[#e8ecef] font-['Poppins'] select-none px-5 py-6 sm:px-6 sm:py-8 lg:p-0">
             {/* =========================================
-                BAGIAN KIRI: Foto Full Height Memenuhi Layar
-                (Proporsi proporsional sesuai Figma Login.png)
+                BAGIAN KIRI: Foto Dokter (Hanya tampil di Desktop >= 1024px)
             ========================================= */}
-            <div className="relative w-full lg:w-1/2 h-[45vh] sm:h-[50vh] lg:h-screen bg-[#e8ecef] flex items-end justify-center overflow-hidden shrink-0">
+            <div className="hidden lg:flex relative lg:w-1/2 lg:h-[100dvh] bg-[#e8ecef] items-end justify-center overflow-hidden shrink-0">
                 <img
                     src={doctorImg}
                     alt="Dokter IN Dental Care"
                     loading="lazy"
                     decoding="async"
-                    className="h-[80%] sm:h-[82%] lg:h-[80vh] max-h-[820px] w-auto object-contain object-bottom pointer-events-none select-none transition-transform duration-300"
+                    className="h-[80vh] max-h-[820px] w-auto object-contain object-bottom pointer-events-none select-none transition-transform duration-300"
                 />
             </div>
 
             {/* =========================================
-                BAGIAN KANAN: Card Login Full Height Memenuhi Layar
-                (Tanpa border radius, split lurus sesuai Figma Login.png)
+                BAGIAN KANAN: Card Login
+                - Mobile & Tablet (< 1024px): Card pop-up terpusat dengan whitespace merata
+                - Desktop (>= 1024px): Panel kanan penuh
             ========================================= */}
-            <div className="w-full lg:w-1/2 min-h-[55vh] lg:h-screen bg-white rounded-none flex flex-col justify-center items-center px-6 sm:px-12 md:px-16 lg:px-14 xl:px-24 py-8 lg:py-12 z-20 overflow-y-auto shrink-0">
+            <div className="w-full max-w-[440px] lg:max-w-none lg:w-1/2 lg:h-[100dvh] bg-white rounded-2xl sm:rounded-3xl lg:rounded-none shadow-2xl lg:shadow-none border border-slate-100 lg:border-0 flex flex-col justify-center items-center p-6 sm:p-8 lg:px-14 xl:px-24 lg:py-12 z-20 overflow-y-auto my-auto lg:my-0">
                 <div className="w-full max-w-[440px] flex flex-col">
                     {/* Logo Klinik Gigi */}
-                    <div className="flex justify-center mb-8">
+                    <div className="flex justify-center mb-5 sm:mb-7">
                         <img
                             src={logoImg}
                             alt="Logo IN Dental Care"
                             loading="lazy"
                             decoding="async"
-                            className="h-24 sm:h-28 w-auto object-contain transition-transform duration-300 hover:scale-105"
+                            className="h-20 sm:h-24 lg:h-28 w-auto object-contain transition-transform duration-300 hover:scale-105"
                         />
                     </div>
 
                     {/* Heading & Sub-header (Rata Kiri sesuai foto desain) */}
-                    <div className="text-left mb-7">
-                        <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight leading-snug">
+                    <div className="text-left mb-5 sm:mb-7">
+                        <h1 className="text-xl sm:text-2xl lg:text-[28px] font-bold text-slate-900 tracking-tight leading-snug">
                             Selamat Datang
                         </h1>
-                        <p className="text-sm text-gray-500 mt-1 font-normal">
+                        <p className="text-xs sm:text-sm text-gray-500 mt-1 font-normal">
                             Silakan Masuk Ke Dashboard Admin
                         </p>
                     </div>
@@ -198,7 +198,7 @@ export default function Login({ onLoginSuccess }) {
                                     }}
                                     placeholder="Masukkan Email"
                                     autoComplete="email"
-                                    className={`w-full px-4 py-3 rounded-xl border text-sm text-gray-800 placeholder-gray-400 bg-white transition-all pr-10 focus:outline-none ${emailError
+                                    className={`w-full px-4 py-3 rounded-xl border text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white transition-all pr-10 focus:outline-none ${emailError
                                         ? 'border-[#e62e2e] focus:border-[#e62e2e] focus:ring-2 focus:ring-[#e62e2e]/20'
                                         : 'border-gray-300 hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20'
                                         }`}
@@ -244,7 +244,7 @@ export default function Login({ onLoginSuccess }) {
                                     }}
                                     placeholder="Masukkan Password"
                                     autoComplete="current-password"
-                                    className={`w-full px-4 py-3 rounded-xl border text-sm text-gray-800 placeholder-gray-400 bg-white transition-all pr-10 focus:outline-none ${passwordError
+                                    className={`w-full px-4 py-3 rounded-xl border text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white transition-all pr-10 focus:outline-none ${passwordError
                                         ? 'border-[#e62e2e] focus:border-[#e62e2e] focus:ring-2 focus:ring-[#e62e2e]/20'
                                         : 'border-gray-300 hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20'
                                         }`}
@@ -277,7 +277,7 @@ export default function Login({ onLoginSuccess }) {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full py-3.5 px-4 bg-[#49baff] hover:bg-[#38a9ee] active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-md shadow-[#49baff]/30 transition-all duration-200 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="w-full py-3 sm:py-3.5 px-4 bg-[#49baff] hover:bg-[#38a9ee] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md shadow-[#49baff]/30 transition-all duration-200 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {isLoading ? (
                                     <>

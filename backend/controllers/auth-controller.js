@@ -50,13 +50,39 @@ const login = async (req, res, next) => {
     });
 
     // --- Verifikasi user & password ---
-    // Gunakan pesan error generik untuk mencegah user enumeration attack
     if (!user) {
+      // Cek apakah password yang dimasukkan juga tidak cocok dengan akun admin terdaftar,
+      // agar jika email dan password sama-sama salah, keduanya muncul bersamaan
+      const existingUsers = await prisma.user.findMany({
+        select: { password_hash: true },
+      });
+
+      let isPasswordMatchedAny = false;
+      for (const existingUser of existingUsers) {
+        if (await bcrypt.compare(password, existingUser.password_hash)) {
+          isPasswordMatchedAny = true;
+          break;
+        }
+      }
+
+      const errorDetails = [
+        { field: 'email', issue: 'Email yang dimasukkan salah' },
+      ];
+      if (!isPasswordMatchedAny) {
+        errorDetails.push({
+          field: 'password',
+          issue: 'Password yang Anda masukkan salah.',
+        });
+      }
+
       return res.status(401).json({
         success: false,
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Email atau password yang Anda masukkan salah.',
+          message: !isPasswordMatchedAny
+            ? 'Email dan password yang dimasukkan salah.'
+            : 'Email yang dimasukkan salah',
+          details: errorDetails,
         },
       });
     }
@@ -68,7 +94,8 @@ const login = async (req, res, next) => {
         success: false,
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Email atau password yang Anda masukkan salah.',
+          message: 'Password yang Anda masukkan salah.',
+          details: [{ field: 'password', issue: 'Password yang Anda masukkan salah.' }],
         },
       });
     }

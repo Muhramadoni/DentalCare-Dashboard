@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import Sidebar from '../components/sidebar'
-import PageHeader from '../components/PageHeader'
+import DashboardLayout from '../components/DashboardLayout'
 import EmptyState from '../components/EmptyState'
 import { ReservationModal } from '../components/modals'
 import ConfirmModal from '../components/ConfirmModal'
@@ -366,268 +365,350 @@ export default function Reservasi({ onNavigate, onLogout }) {
         }
     }
 
+    const paginatedList = filteredList.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    )
+
     return (
-        <div className="flex h-screen w-full bg-[#f9f8ff] font-['Poppins'] select-none overflow-hidden">
-            {/* Sidebar Navigasi Kiri */}
-            <Sidebar
-                activeTab={activeTab}
-                onTabChange={handleTabChange}
-                onLogout={onLogout}
-            />
+        <DashboardLayout
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            onLogout={onLogout}
+            title="Kelola Reservasi Pasien"
+            subtitle="Kelola seluruh daftar reservasi, jadwal kedatangan, dan status kunjungan pasien secara terpusat."
+        >
+            {/* Toast Alert Notifikasi */}
+            {toastMessage && (
+                <div
+                    className={`flex items-center justify-between sm:justify-start gap-2.5 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium animate-fadeIn shadow-xs w-full sm:w-auto sm:self-end transition-all ${
+                        toastMessage.type === 'error' || toastMessage.type === 'danger'
+                            ? 'bg-red-50 border-red-200 text-red-700'
+                            : toastMessage.type === 'warning'
+                                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    }`}
+                >
+                    <div className="flex items-center gap-2 min-w-0">
+                        {toastMessage.type === 'error' || toastMessage.type === 'danger' ? (
+                            <ErrorIcon className="w-4 h-4 text-red-600 shrink-0" />
+                        ) : toastMessage.type === 'warning' ? (
+                            <ErrorIcon className="w-4 h-4 text-amber-600 shrink-0" />
+                        ) : (
+                            <CheckIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                        )}
+                        <span className="break-words">{toastMessage.text}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setToastMessage(null)}
+                        className={`ml-2 p-1 cursor-pointer hover:opacity-75 shrink-0 ${
+                            toastMessage.type === 'error' || toastMessage.type === 'danger'
+                                ? 'text-red-500 hover:text-red-700'
+                                : toastMessage.type === 'warning'
+                                    ? 'text-amber-500 hover:text-amber-700'
+                                    : 'text-emerald-500 hover:text-emerald-700'
+                        }`}
+                        aria-label="Tutup notifikasi"
+                    >
+                        <ClearIcon className="w-3.5 h-3.5" />
+                    </button>
+                </div>
+            )}
 
-            <div className="flex-1 min-w-0 h-screen flex flex-col">
-                <PageHeader
-                    title="Kelola Reservasi Pasien"
-                    subtitle="Kelola seluruh daftar reservasi, jadwal kedatangan, dan status kunjungan pasien secara terpusat."
-                    onLogout={onLogout}
-                />
+            {/* Banner Error jika API gagal */}
+            {apiError && (
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div className="flex items-center gap-2.5">
+                        <ErrorIcon className="w-5 h-5 text-red-500 shrink-0" />
+                        <span>{apiError}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={fetchReservasi}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-medium text-xs hover:bg-red-700 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                    >
+                        Coba Lagi
+                    </button>
+                </div>
+            )}
 
-                {/* Area Konten Utama Kelola Reservasi */}
-                <main className="flex-1 overflow-y-auto p-6 sm:p-8 lg:p-10 flex flex-col gap-6">
-                    {/* Toast Alert Notifikasi */}
-                    {toastMessage && (
-                        <div
-                            className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium animate-fadeIn shadow-xs self-start sm:self-end transition-all ${
-                                toastMessage.type === 'error' || toastMessage.type === 'danger'
-                                    ? 'bg-red-50 border-red-200 text-red-700'
-                                    : toastMessage.type === 'warning'
-                                        ? 'bg-amber-50 border-amber-200 text-amber-800'
-                                        : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                            }`}
-                        >
-                            {toastMessage.type === 'error' || toastMessage.type === 'danger' ? (
-                                <ErrorIcon className="w-4 h-4 text-red-600 shrink-0" />
-                            ) : toastMessage.type === 'warning' ? (
-                                <ErrorIcon className="w-4 h-4 text-amber-600 shrink-0" />
-                            ) : (
-                                <CheckIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                            )}
-                            <span>{toastMessage.text}</span>
+            {/* 2. Top Filter & Action Bar Card */}
+            <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4">
+                {/* Sisi Kiri: Filter Search & Status */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto flex-1">
+                    {/* Input Pencarian Nama Pasien */}
+                    <div className="relative w-full sm:flex-1 md:max-w-xs flex items-center">
+                        <div className="absolute left-3.5 text-gray-400 pointer-events-none">
+                            <SearchIcon className="w-4 h-4" />
+                        </div>
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => applyFilter(setSearchQuery, e.target.value)}
+                            placeholder="Cari nama pasien"
+                            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all"
+                        />
+                        {searchQuery && (
                             <button
                                 type="button"
-                                onClick={() => setToastMessage(null)}
-                                className={`ml-2 p-0.5 cursor-pointer hover:opacity-75 ${
-                                    toastMessage.type === 'error' || toastMessage.type === 'danger'
-                                        ? 'text-red-500 hover:text-red-700'
-                                        : toastMessage.type === 'warning'
-                                            ? 'text-amber-500 hover:text-amber-700'
-                                            : 'text-emerald-500 hover:text-emerald-700'
-                                }`}
-                                aria-label="Tutup notifikasi"
+                                onClick={() => applyFilter(setSearchQuery, '')}
+                                className="absolute right-3 p-1 text-gray-400 hover:text-gray-600"
+                                title="Hapus pencarian"
                             >
                                 <ClearIcon className="w-3.5 h-3.5" />
                             </button>
-                        </div>
-                    )}
-
-                    {/* Banner Error jika API gagal */}
-                    {apiError && (
-                        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
-                            <div className="flex items-center gap-2.5">
-                                <ErrorIcon className="w-5 h-5 text-red-500 shrink-0" />
-                                <span>{apiError}</span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={fetchReservasi}
-                                className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-medium text-xs hover:bg-red-700 transition-colors cursor-pointer"
-                            >
-                                Coba Lagi
-                            </button>
-                        </div>
-                    )}
-
-                    {/* 2. Top Filter & Action Bar Card */}
-                    <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                        {/* Sisi Kiri: Filter Search & Status */}
-                        <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                            {/* Input Pencarian Nama Pasien (<30 detik Target G1) */}
-                            <div className="relative w-full sm:w-72 flex items-center">
-                                <div className="absolute left-3.5 text-gray-400 pointer-events-none">
-                                    <SearchIcon className="w-4 h-4" />
-                                </div>
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => applyFilter(setSearchQuery, e.target.value)}
-                                    placeholder="Cari nama pasien"
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all"
-                                />
-                                {searchQuery && (
-                                    <button
-                                        type="button"
-                                        onClick={() => applyFilter(setSearchQuery, '')}
-                                        className="absolute right-3 p-1 text-gray-400 hover:text-gray-600"
-                                        title="Hapus pencarian"
-                                    >
-                                        <ClearIcon className="w-3.5 h-3.5" />
-                                    </button>
-                                )}
-                            </div>
-
-                            {/* Dropdown Filter Status */}
-                            <div className="relative w-full sm:w-44 flex items-center">
-                                <select
-                                    value={statusFilter}
-                                    onChange={(e) => applyFilter(setStatusFilter, e.target.value)}
-                                    className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-gray-300 text-sm text-gray-800 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all appearance-none cursor-pointer"
-                                >
-                                    <option value="Semua Status">Semua Status</option>
-                                    <option value="Appointment">Appointment</option>
-                                    <option value="Reschedule">Reschedule</option>
-                                </select>
-                                <div className="absolute right-3.5 text-gray-400 pointer-events-none">
-                                    <ChevronDownIcon className="w-4 h-4" />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Sisi Kanan: Tombol Tambah Reservasi */}
-                        <button
-                            type="button"
-                            onClick={handleOpenAddModal}
-                            className="px-5 py-2.5 rounded-xl bg-[#49baff] hover:bg-[#38a9ee] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-[#49baff]/30 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
-                        >
-                            <span>Tambah Reservasi</span>
-                            <PlusIcon className="w-4 h-4" />
-                        </button>
+                        )}
                     </div>
 
-                    {/* 3. Card Tabel Daftar Reservasi (Nama Pasien, Dokter, Tanggal, Waktu, Status, Aksi) */}
-                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col mb-6">
-                        <div className="rounded-xl border border-gray-200 overflow-hidden">
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="border-b border-gray-200 text-xs sm:text-sm font-semibold text-slate-800 bg-white">
-                                            <th className="px-5 py-3.5">Nama Pasien</th>
-                                            <th className="px-5 py-3.5 text-center">Dokter</th>
-                                            <th className="px-5 py-3.5 text-center">Tanggal Kunjungan</th>
-                                            <th className="px-5 py-3.5 text-center">Waktu Kunjungan</th>
-                                            <th className="px-5 py-3.5 text-center">Status</th>
-                                            <th className="px-5 py-3.5 text-center">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-100 text-xs sm:text-sm font-medium text-slate-700">
-                                        {isLoading ? (
-                                            <tr>
-                                                <td colSpan="6" className="px-6 py-12 text-center text-gray-400">
-                                                    <div className="flex flex-col items-center justify-center gap-2">
-                                                        <SpinnerIcon className="w-6 h-6 text-[#49baff] animate-spin" />
-                                                        <span className="text-xs text-gray-500">Memuat data reservasi...</span>
+                    {/* Dropdown Filter Status */}
+                    <div className="relative w-full sm:w-44 shrink-0 flex items-center">
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => applyFilter(setStatusFilter, e.target.value)}
+                            className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-800 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all appearance-none cursor-pointer"
+                        >
+                            <option value="Semua Status">Semua Status</option>
+                            <option value="Appointment">Appointment</option>
+                            <option value="Reschedule">Reschedule</option>
+                        </select>
+                        <div className="absolute right-3.5 text-gray-400 pointer-events-none">
+                            <ChevronDownIcon className="w-4 h-4" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Sisi Kanan: Tombol Tambah Reservasi */}
+                <button
+                    type="button"
+                    onClick={handleOpenAddModal}
+                    className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-[#49baff] hover:bg-[#38a9ee] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-md shadow-[#49baff]/30 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                >
+                    <span>Tambah Reservasi</span>
+                    <PlusIcon className="w-4 h-4" />
+                </button>
+            </div>
+
+            {/* 3. Daftar Reservasi (Mobile Card Mandiri + Tablet/Desktop Table dalam Card) */}
+            <div className="md:bg-white md:rounded-2xl md:p-6 md:shadow-sm md:border md:border-slate-100 flex flex-col">
+                {/* Tampilan Card Mandiri khusus HP (< 768px) */}
+                <div className="md:hidden space-y-3">
+                    {isLoading ? (
+                        <div className="bg-white rounded-2xl py-12 shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-2 text-gray-400">
+                            <SpinnerIcon className="w-6 h-6 text-[#49baff] animate-spin" />
+                            <span className="text-xs text-gray-500">Memuat data reservasi...</span>
+                        </div>
+                    ) : filteredList.length > 0 ? (
+                        paginatedList.map((item) => {
+                            const isAppointment = item.status === 'Appointment'
+
+                            return (
+                                <div
+                                    key={item.id}
+                                    className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3"
+                                >
+                                    <div className="flex items-start justify-between gap-2">
+                                        <span className="text-sm font-semibold text-slate-800 leading-snug">
+                                            {item.namaPasien}
+                                        </span>
+                                        {isAppointment ? (
+                                            <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#d2e8ff] text-[#49baff] border-2 border-[#49baff] shrink-0">
+                                                Appointment
+                                            </span>
+                                        ) : (
+                                            <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#fef08a] text-[#a16207] border-2 border-[#facc15] shrink-0">
+                                                Reschedule
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-200/70 text-xs">
+                                        <div>
+                                            <span className="block text-[10.5px] text-gray-400 font-medium">Tanggal Kunjungan</span>
+                                            <span className="font-medium text-slate-700">
+                                                {item.tanggalKunjungan || item.tanggal_kunjungan || item.tanggal}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <span className="block text-[10.5px] text-gray-400 font-medium">Waktu Kunjungan</span>
+                                            <span className="font-medium text-slate-700">
+                                                {item.waktuKunjungan || item.waktu_kunjungan || item.waktu}
+                                            </span>
+                                        </div>
+                                        <div className="col-span-2">
+                                            <span className="block text-[10.5px] text-gray-400 font-medium">Dokter</span>
+                                            <span className="font-medium text-slate-700">{item.dokter}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-200/70">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleOpenEditModal(item)}
+                                            className="flex-1 sm:flex-none h-9 px-3.5 rounded-lg bg-[#adc91f] hover:bg-[#98c51a] active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                                            aria-label="Edit Reservasi"
+                                        >
+                                            <EditIcon className="w-3.5 h-3.5" />
+                                            <span>Edit</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteReservasi(item.id, item.namaPasien)}
+                                            className="flex-1 sm:flex-none h-9 px-3.5 rounded-lg bg-[#e62e2e] hover:bg-[#cf2525] active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                                            aria-label="Hapus Reservasi"
+                                        >
+                                            <TrashIcon className="w-3.5 h-3.5" />
+                                            <span>Hapus</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            )
+                        })
+                    ) : (
+                        <div className="bg-white rounded-2xl py-10 px-4 shadow-sm border border-slate-100 text-center">
+                            {reservasiList.length === 0 ? (
+                                <EmptyState
+                                    icon={ReservationIcon}
+                                    title="Belum ada data reservasi"
+                                    description='Silakan buat reservasi baru dengan menekan tombol "Tambah Reservasi".'
+                                />
+                            ) : (
+                                <EmptyState
+                                    icon={SearchIcon}
+                                    title="Data tidak ditemukan"
+                                    description="Tidak ada data reservasi yang sesuai dengan pencarian atau filter status."
+                                />
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Tabel untuk Tablet & Desktop (>= 768px) */}
+                <div className="hidden md:block rounded-xl border border-gray-200 overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="border-b border-gray-200 text-xs sm:text-sm font-semibold text-slate-800 bg-white">
+                                    <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap">Nama Pasien</th>
+                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Dokter</th>
+                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Tanggal Kunjungan</th>
+                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Waktu Kunjungan</th>
+                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Status</th>
+                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-xs sm:text-sm font-medium text-slate-700">
+                                {isLoading ? (
+                                    <tr>
+                                        <td colSpan="6" className="px-6 py-12 text-center text-gray-400">
+                                            <div className="flex flex-col items-center justify-center gap-2">
+                                                <SpinnerIcon className="w-6 h-6 text-[#49baff] animate-spin" />
+                                                <span className="text-xs text-gray-500">Memuat data reservasi...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ) : filteredList.length > 0 ? (
+                                    paginatedList.map((item) => {
+                                        const isAppointment = item.status === 'Appointment'
+
+                                        return (
+                                            <tr
+                                                key={item.id}
+                                                className="hover:bg-gray-50/70 transition-colors"
+                                            >
+                                                {/* Kolom 1: Nama Pasien */}
+                                                <td className="px-4 lg:px-5 py-3.5 text-slate-800 font-medium">
+                                                    {item.namaPasien}
+                                                </td>
+
+                                                {/* Kolom 2: Dokter */}
+                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-800">
+                                                    {item.dokter}
+                                                </td>
+
+                                                {/* Kolom 3: Tanggal Kunjungan */}
+                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-800 whitespace-nowrap">
+                                                    {item.tanggalKunjungan || item.tanggal_kunjungan || item.tanggal}
+                                                </td>
+
+                                                {/* Kolom 4: Waktu Kunjungan */}
+                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-800 whitespace-nowrap">
+                                                    {item.waktuKunjungan || item.waktu_kunjungan || item.waktu}
+                                                </td>
+
+                                                {/* Kolom 5: Status */}
+                                                <td className="px-4 lg:px-5 py-3.5 text-center">
+                                                    {isAppointment ? (
+                                                        <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#d2e8ff] text-[#49baff] border-2 border-[#49baff]">
+                                                            Appointment
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#fef08a] text-[#a16207] border-2 border-[#facc15]">
+                                                            Reschedule
+                                                        </span>
+                                                    )}
+                                                </td>
+
+                                                {/* Kolom 6: Aksi */}
+                                                <td className="px-4 lg:px-5 py-3.5 text-center">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenEditModal(item)}
+                                                            className="w-8 h-8 rounded-lg bg-[#adc91f] hover:bg-[#98c51a] active:scale-95 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                                                            title="Edit Reservasi"
+                                                            aria-label="Edit Reservasi"
+                                                        >
+                                                            <EditIcon className="w-4 h-4" />
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteReservasi(item.id, item.namaPasien)}
+                                                            className="w-8 h-8 rounded-lg bg-[#e62e2e] hover:bg-[#cf2525] active:scale-95 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                                                            title="Hapus Reservasi"
+                                                            aria-label="Hapus Reservasi"
+                                                        >
+                                                            <TrashIcon className="w-4 h-4" />
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
-                                        ) : filteredList.length > 0 ? (
-                                            filteredList
-                                                .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
-                                                .map((item) => {
-                                                    const isAppointment = item.status === 'Appointment'
-
-                                                    return (
-                                                        <tr
-                                                            key={item.id}
-                                                            className="hover:bg-gray-50/70 transition-colors"
-                                                        >
-                                                            {/* Kolom 1: Nama Pasien */}
-                                                            <td className="px-5 py-3.5 text-slate-800 font-medium">
-                                                                {item.namaPasien}
-                                                            </td>
-
-                                                            {/* Kolom 2: Dokter */}
-                                                            <td className="px-5 py-3.5 text-center text-slate-800">
-                                                                {item.dokter}
-                                                            </td>
-
-                                                            {/* Kolom 3: Tanggal Kunjungan */}
-                                                            <td className="px-5 py-3.5 text-center text-slate-800 whitespace-nowrap">
-                                                                {item.tanggalKunjungan || item.tanggal_kunjungan || item.tanggal}
-                                                            </td>
-
-                                                            {/* Kolom 4: Waktu Kunjungan */}
-                                                            <td className="px-5 py-3.5 text-center text-slate-800 whitespace-nowrap">
-                                                                {item.waktuKunjungan || item.waktu_kunjungan || item.waktu}
-                                                            </td>
-
-                                                            {/* Kolom 5: Status */}
-                                                            <td className="px-5 py-3.5 text-center">
-                                                                {isAppointment ? (
-                                                                    /* Badge Appointment (Cyan Style) */
-                                                                    <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#d2e8ff] text-[#49baff] border-2 border-[#49baff]">
-                                                                        Appointment
-                                                                    </span>
-                                                                ) : (
-                                                                    /* Badge Reschedule (Kuning Cerah Style) */
-                                                                    <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#fef08a] text-[#a16207] border-2 border-[#facc15]">
-                                                                        Reschedule
-                                                                    </span>
-                                                                )}
-                                                            </td>
-
-                                                            {/* Kolom 6: Aksi */}
-                                                            <td className="px-5 py-3.5 text-center">
-                                                                <div className="flex items-center justify-center gap-2">
-                                                                    {/* Tombol Edit (Hijau Lime #adc91f) */}
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => handleOpenEditModal(item)}
-                                                                        className="w-8 h-8 rounded-lg bg-[#adc91f] hover:bg-[#98c51a] active:scale-95 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer"
-                                                                        title="Edit Reservasi"
-                                                                        aria-label="Edit Reservasi"
-                                                                    >
-                                                                        <EditIcon className="w-4 h-4" />
-                                                                    </button>
-
-                                                                    {/* Tombol Delete (Merah #e62e2e) */}
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => handleDeleteReservasi(item.id, item.namaPasien)}
-                                                                        className="w-8 h-8 rounded-lg bg-[#e62e2e] hover:bg-[#cf2525] active:scale-95 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer"
-                                                                        title="Hapus Reservasi"
-                                                                        aria-label="Hapus Reservasi"
-                                                                    >
-                                                                        <TrashIcon className="w-4 h-4" />
-                                                                    </button>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    )
-                                                })
-                                        ) : (
-                                            <tr>
-                                                <td colSpan="6" className="px-6 py-12 text-center">
-                                                    {reservasiList.length === 0 ? (
-                                                        <EmptyState
-                                                            icon={ReservationIcon}
-                                                            title="Belum ada data reservasi"
-                                                            description='Silakan buat reservasi baru dengan menekan tombol "Tambah Reservasi".'
-                                                        />
-                                                    ) : (
-                                                        <EmptyState
-                                                            icon={SearchIcon}
-                                                            title="Data tidak ditemukan"
-                                                            description="Tidak ada data reservasi yang sesuai dengan pencarian atau filter status."
-                                                        />
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        {/* Pagination jika data lebih dari itemsPerPage */}
-                        {filteredList.length > 0 && (
-                            <Pagination
-                                currentPage={currentPage}
-                                totalItems={filteredList.length}
-                                itemsPerPage={itemsPerPage}
-                                onPageChange={setCurrentPage}
-                            />
-                        )}
+                                        )
+                                    })
+                                ) : (
+                                    <tr>
+                                        <td colSpan="6" className="px-6 py-12 text-center">
+                                            {reservasiList.length === 0 ? (
+                                                <EmptyState
+                                                    icon={ReservationIcon}
+                                                    title="Belum ada data reservasi"
+                                                    description='Silakan buat reservasi baru dengan menekan tombol "Tambah Reservasi".'
+                                                />
+                                            ) : (
+                                                <EmptyState
+                                                    icon={SearchIcon}
+                                                    title="Data tidak ditemukan"
+                                                    description="Tidak ada data reservasi yang sesuai dengan pencarian atau filter status."
+                                                />
+                                            )}
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
-                </main>
+                </div>
+
+                {/* Pagination jika data lebih dari itemsPerPage */}
+                {filteredList.length > 0 && (
+                    <Pagination
+                        currentPage={currentPage}
+                        totalItems={filteredList.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                    />
+                )}
             </div>
 
             {/* Modal Pop-up Tambah & Update Reservasi */}
@@ -657,6 +738,6 @@ export default function Reservasi({ onNavigate, onLogout }) {
                 onClose={() => setDeleteConfirm({ isOpen: false, id: null, nama: '' })}
                 onConfirm={handleConfirmDeleteReservasi}
             />
-        </div>
+        </DashboardLayout>
     )
 }

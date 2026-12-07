@@ -1,4 +1,5 @@
 import { ClearIcon, TrashIcon, LogoutIcon, ErrorIcon } from './icon'
+import { useLockBodyScroll } from '../utils/useLockBodyScroll'
 
 /**
  * Komponen Modal Dialog Konfirmasi & Alert Sistem
@@ -16,6 +17,8 @@ export default function ConfirmModal({
     onConfirm,
     onClose,
 }) {
+    useLockBodyScroll(isOpen)
+
     if (!isOpen) return null
 
     const isDanger = type === 'danger'
@@ -28,9 +31,10 @@ export default function ConfirmModal({
     }
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn">
-            <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 flex flex-col p-6 sm:p-7 relative my-auto">
-                {/* Header Icon & Close Button */}
+        <div className="fixed top-0 inset-x-0 h-[100dvh] z-[60] flex items-center justify-center px-5 py-6 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-y-auto overscroll-contain">
+            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 relative my-auto max-h-[80dvh] sm:max-h-[84dvh] overflow-y-auto overscroll-contain">
+                <div className="p-5 sm:p-7 flex flex-col">
+                    {/* Header Icon & Close Button */}
                 <div className="flex items-start justify-between">
                     <div
                         className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs ${
@@ -77,13 +81,13 @@ export default function ConfirmModal({
                 </div>
 
                 {/* Actions */}
-                <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
+                <div className="mt-6 pt-4 border-t border-gray-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
                     {!isAlert && (
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isLoading}
-                            className="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-[0.99] text-gray-700 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+                            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-[0.99] text-gray-700 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center"
                         >
                             {cancelText}
                         </button>
@@ -92,7 +96,7 @@ export default function ConfirmModal({
                         type="button"
                         onClick={handleConfirm}
                         disabled={isLoading}
-                        className={`px-6 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-md flex items-center gap-2 ${
+                        className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 ${
                             isLogout || isDanger
                                 ? 'bg-[#e31e1e] hover:bg-[#cf1b1b] shadow-red-500/20 active:scale-[0.99]'
                                 : isWarning
@@ -102,6 +106,7 @@ export default function ConfirmModal({
                     >
                         {isLoading ? 'Memproses...' : confirmText}
                     </button>
+                </div>
                 </div>
             </div>
         </div>
