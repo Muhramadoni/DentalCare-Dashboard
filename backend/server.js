@@ -50,9 +50,9 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-// 3. JSON Parser: Baca req.body sebagai JSON
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// 3. JSON Parser: Baca req.body sebagai JSON dengan batas ukuran aman
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // 4. Global Rate Limiter: Maks 100 req/menit per IP (sesuai apiguide.md Section 8)
 app.use('/api/', globalRateLimiter);

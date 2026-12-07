@@ -40,10 +40,7 @@ function App() {
             emr: 'emr',
         }
         const targetPage = pageMap[pageId]
-        if (!targetPage) {
-            console.log('Navigasi halaman:', pageId)
-            return
-        }
+        if (!targetPage) return
         sessionStorage.setItem('active_page', targetPage)
         setCurrentPage(targetPage)
     }
