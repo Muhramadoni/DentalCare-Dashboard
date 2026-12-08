@@ -44,15 +44,15 @@ export default function Pagination({
                     type="button"
                     onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
-                    className="p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer"
+                    className="h-9 px-3 sm:px-3.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer"
                     title="Halaman Sebelumnya"
                 >
-                    <ChevronLeftIcon className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline text-xs font-medium">Sebelumnya</span>
+                    <ChevronLeftIcon className="w-4 h-4" />
+                    <span className="hidden sm:inline text-xs sm:text-sm font-medium">Sebelumnya</span>
                 </button>
 
                 {/* Tombol Nomor Halaman */}
-                <div className="flex items-center flex-wrap justify-center gap-1">
+                <div className="flex items-center flex-wrap justify-center gap-1.5">
                     {getPageNumbers().map((page) => {
                         const isActive = page === currentPage
                         return (
@@ -60,7 +60,7 @@ export default function Pagination({
                                 key={page}
                                 type="button"
                                 onClick={() => onPageChange(page)}
-                                className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isActive
+                                className={`w-9 h-9 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isActive
                                         ? 'bg-[#49baff] text-white shadow-xs'
                                         : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
                                     }`}
@@ -76,11 +76,11 @@ export default function Pagination({
                     type="button"
                     onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
-                    className="p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer"
+                    className="h-9 px-3 sm:px-3.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer"
                     title="Halaman Selanjutnya"
                 >
-                    <span className="hidden sm:inline text-xs font-medium">Selanjutnya</span>
-                    <ChevronRightIcon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline text-xs sm:text-sm font-medium">Selanjutnya</span>
+                    <ChevronRightIcon className="w-4 h-4" />
                 </button>
             </div>
         </div>

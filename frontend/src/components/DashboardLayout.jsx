@@ -47,29 +47,33 @@ export default function DashboardLayout({
                     actions={actions}
                     onLogout={onLogout}
                     onMenuOpen={() => setIsMobileMenuOpen(true)}
+                    onLogoClick={() => {
+                        setIsMobileMenuOpen(false)
+                        if (onTabChange) onTabChange('ringkasan')
+                    }}
                 />
 
                 {/* Area Konten Utama (Offset atas pada HP/Tablet agar tidak tertutup navbar fixed) */}
                 <main
                     ref={mainRef}
-                    className={`flex-1 min-w-0 lg:overflow-y-auto pt-[calc(4.5rem+env(safe-area-inset-top)+1rem)] sm:pt-[calc(5rem+env(safe-area-inset-top)+1.5rem)] lg:pt-8 xl:pt-10 px-4 sm:px-6 lg:px-8 xl:px-10 pb-6 sm:pb-8 flex flex-col ${mainClassName}`}
+                    className={`flex-1 min-w-0 lg:overflow-y-auto pt-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] sm:pt-[calc(5rem+env(safe-area-inset-top)+1rem)] lg:pt-7 xl:pt-10 px-3.5 sm:px-6 lg:px-8 xl:px-10 pb-5 sm:pb-8 flex flex-col ${mainClassName}`}
                 >
                     {/* Judul Halaman & Tanggal khusus HP/Tablet (< 1024px) */}
-                    <div className="lg:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-1">
+                    <div className="lg:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 pb-0.5">
                         <div className="min-w-0">
-                            <h1 className="text-lg sm:text-xl md:text-2xl font-semibold text-slate-800 tracking-tight leading-snug">
+                            <h1 className="text-[clamp(1.0625rem,3.5vw,1.375rem)] font-semibold text-slate-800 tracking-tight leading-snug">
                                 {title}
                             </h1>
                             {subtitle ? (
-                                <p className="text-xs sm:text-sm text-gray-500 mt-1 font-normal leading-relaxed">
+                                <p className="text-xs sm:text-[13px] text-gray-500 mt-1 font-normal leading-relaxed">
                                     {subtitle}
                                 </p>
                             ) : null}
                         </div>
 
-                        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                            <div className="flex items-center gap-2 text-xs sm:text-[13px] text-slate-500 bg-white border border-slate-200/70 rounded-xl px-3 py-1.5 shadow-2xs">
-                                <CalendarOutlineIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#49baff] shrink-0" />
+                        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-500 bg-white border border-slate-200/70 rounded-xl px-2.5 sm:px-3 py-1.5 shadow-2xs">
+                                <CalendarOutlineIcon className="w-3.5 h-3.5 text-[#49baff] shrink-0" />
                                 <span className="whitespace-nowrap capitalize">{todayLabel}</span>
                             </div>
                             {actions}

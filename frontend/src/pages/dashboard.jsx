@@ -276,7 +276,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
             }
         })
 
-        // 1. Refetch otomatis saat jendela/tab browser difokuskan kembali
+        // Refetch otomatis saat jendela/tab browser difokuskan kembali
         const handleFocus = () => {
             fetchSummary(true)
         }
@@ -288,16 +288,10 @@ export default function Dashboard({ onNavigate, onLogout }) {
         window.addEventListener('focus', handleFocus)
         document.addEventListener('visibilitychange', handleVisibilityChange)
 
-        // 2. Refetch berkala (polling halus setiap 8 detik) agar grafik langsung ter-update jika ada data baru
-        const intervalId = setInterval(() => {
-            fetchSummary(true)
-        }, 8000)
-
         return () => {
             isMounted = false
             window.removeEventListener('focus', handleFocus)
             document.removeEventListener('visibilitychange', handleVisibilityChange)
-            clearInterval(intervalId)
         }
     }, [fetchSummary])
 
@@ -379,7 +373,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
                 : 'Tindakan'
 
     // Lebar minimum area chart agar seluruh batang dan label tegak tetap lega, tidak terpotong, dan dapat di-scroll horizontal jika banyak
-    const chartMinInnerWidth = Math.max(currentChartItems.length * 88, 360)
+    const chartMinInnerWidth = Math.max(currentChartItems.length * 72, 260)
 
     const paginatedReservasi = reservasiList.slice(
         (currentPage - 1) * itemsPerPage,
@@ -412,26 +406,26 @@ export default function Dashboard({ onNavigate, onLogout }) {
             )}
 
             {/* 2. Top Stat Cards (1 Kolom HP, 2 Kolom Tablet & Desktop) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 lg:gap-6">
                 {/* Stat Card 1: Total Reservasi Hari Ini */}
-                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 lg:p-6 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs sm:text-sm md:text-[15px] font-medium text-gray-600">
                             Jadwal Kunjungan Hari Ini
                         </span>
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#49baff] text-white flex items-center justify-center shadow-xs shrink-0">
-                            <ReservationIcon className="w-5 h-5" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full bg-[#49baff] text-white flex items-center justify-center shadow-xs shrink-0">
+                            <ReservationIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                         </div>
                     </div>
-                    <div className="mt-3 sm:mt-4 flex items-center gap-3">
+                    <div className="mt-2.5 sm:mt-4 flex items-center gap-2.5 sm:gap-3">
                         {isLoading ? (
                             <div className="h-9 w-16 bg-slate-100 animate-pulse rounded-md"></div>
                         ) : (
-                            <span className="text-3xl sm:text-4xl font-bold text-[#49baff] tracking-tight">
+                            <span className="text-[clamp(1.625rem,5vw,2.25rem)] font-bold text-[#49baff] tracking-tight leading-none">
                                 {animatedReservasi}
                             </span>
                         )}
-                        <span className="bg-[#adc91f] text-white text-xs font-medium px-3 py-0.5 rounded-full shadow-xs">
+                        <span className="bg-[#adc91f] text-white text-[11px] sm:text-xs font-medium px-2.5 sm:px-3 py-0.5 rounded-full shadow-xs">
                             Pasien
                         </span>
                     </div>
@@ -445,24 +439,24 @@ export default function Dashboard({ onNavigate, onLogout }) {
                 </div>
 
                 {/* Stat Card 2: Dokter Praktik Hari Ini */}
-                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 lg:p-6 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs sm:text-sm md:text-[15px] font-medium text-gray-600">
                             Dokter Praktik Hari Ini
                         </span>
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#49baff] text-white flex items-center justify-center shadow-xs shrink-0">
-                            <DoctorIcon className="w-5 h-5" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full bg-[#49baff] text-white flex items-center justify-center shadow-xs shrink-0">
+                            <DoctorIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                         </div>
                     </div>
-                    <div className="mt-3 sm:mt-4 flex items-center gap-3">
+                    <div className="mt-2.5 sm:mt-4 flex items-center gap-2.5 sm:gap-3">
                         {isLoading ? (
                             <div className="h-9 w-16 bg-slate-100 animate-pulse rounded-md"></div>
                         ) : (
-                            <span className="text-3xl sm:text-4xl font-bold text-[#49baff] tracking-tight">
+                            <span className="text-[clamp(1.625rem,5vw,2.25rem)] font-bold text-[#49baff] tracking-tight leading-none">
                                 {animatedDokterAktif}
                             </span>
                         )}
-                        <span className="bg-[#adc91f] text-white text-xs font-medium px-3 py-0.5 rounded-full shadow-xs">
+                        <span className="bg-[#adc91f] text-white text-[11px] sm:text-xs font-medium px-2.5 sm:px-3 py-0.5 rounded-full shadow-xs">
                             Dokter
                         </span>
                     </div>
@@ -530,14 +524,14 @@ export default function Dashboard({ onNavigate, onLogout }) {
                     </div>
 
                     {/* Area Visualisasi Grafik Batang */}
-                    <div className="flex-1 flex flex-col justify-end pt-4 min-h-[290px] sm:min-h-[320px]">
+                    <div className="flex-1 flex flex-col justify-end pt-4 min-h-[250px] sm:min-h-[300px]">
                         {isLoading ? (
-                            <div className="h-64 flex flex-col items-center justify-center gap-2 text-gray-400">
+                            <div className="h-56 sm:h-64 flex flex-col items-center justify-center gap-2 text-gray-400">
                                 <SpinnerIcon className="w-6 h-6 animate-spin text-[#49baff]" />
                                 <span className="text-xs">Memuat data grafik tren EMR...</span>
                             </div>
                         ) : currentChartItems.length === 0 ? (
-                            <div className="h-64 flex items-center justify-center">
+                            <div className="h-56 sm:h-64 flex items-center justify-center">
                                 <EmptyState
                                     compact
                                     icon={EMRIcon}
@@ -548,14 +542,14 @@ export default function Dashboard({ onNavigate, onLogout }) {
                         ) : (
                             <div className="flex flex-col w-full">
                                 {/* Judul Grafik */}
-                                <h3 className="text-center font-bold text-slate-800 text-xs sm:text-base mb-3 sm:mb-4 select-none tracking-wide">
+                                <h3 className="text-center font-bold text-slate-800 text-xs sm:text-sm lg:text-base mb-3 sm:mb-4 select-none tracking-wide">
                                     Grafik Tren {trendLabelName}
                                 </h3>
 
                                 {/* Container Utama: Y-Axis di Kiri & Plot Area + X-Axis di Kanan */}
                                 <div className="flex w-full items-start">
                                     {/* Sumbu Y */}
-                                    <div className="w-7 sm:w-9 shrink-0 h-48 sm:h-56 flex flex-col justify-between items-end pr-2 text-[10px] sm:text-[11px] font-semibold text-slate-500 select-none">
+                                    <div className="w-6 sm:w-8 lg:w-9 shrink-0 h-44 sm:h-52 lg:h-56 flex flex-col justify-between items-end pr-1.5 sm:pr-2 text-[10px] sm:text-[11px] font-semibold text-slate-500 select-none">
                                         {yAxisTicks.slice().reverse().map((tick, idx) => (
                                             <span
                                                 key={idx}
@@ -570,7 +564,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
                                     <div className="flex-1 min-w-0 overflow-x-auto touch-pan-x pb-2">
                                         <div style={{ minWidth: `${chartMinInnerWidth}px` }} className="w-full">
                                             {/* Box Plotting */}
-                                            <div className="relative h-48 sm:h-56 border-l-2 border-b-2 border-slate-300 bg-white shadow-2xs">
+                                            <div className="relative h-44 sm:h-52 lg:h-56 border-l-2 border-b-2 border-slate-300 bg-white shadow-2xs">
                                                 {/* Garis Grid Horizontal Lembut */}
                                                 <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
                                                     {yAxisTicks.map((_, idx) => (
@@ -615,7 +609,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
                                                                         backgroundColor: barColor,
                                                                         transition: `height ${300 + idx * 60}ms cubic-bezier(0.34, 1.56, 0.64, 1)`,
                                                                     }}
-                                                                    className="w-full max-w-[34px] sm:max-w-[46px] rounded-t-[2px] group-hover:brightness-110 shadow-xs"
+                                                                    className="w-full max-w-[28px] sm:max-w-[38px] lg:max-w-[46px] rounded-t-[2px] group-hover:brightness-110 shadow-xs"
                                                                 />
                                                             </div>
                                                         )
@@ -837,11 +831,11 @@ export default function Dashboard({ onNavigate, onLogout }) {
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-gray-200 text-xs sm:text-sm font-semibold text-slate-800 bg-white">
-                                    <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap">Nama Pasien</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Tanggal Kunjungan</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Waktu Kunjungan</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Dokter</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Status</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap">Nama Pasien</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Tanggal Kunjungan</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Waktu Kunjungan</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Dokter</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Status</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-xs sm:text-sm font-medium text-slate-700">
@@ -875,19 +869,19 @@ export default function Dashboard({ onNavigate, onLogout }) {
                                                 key={item.id}
                                                 className="hover:bg-gray-50/70 transition-colors"
                                             >
-                                                <td className="px-4 lg:px-5 py-3.5 text-slate-800 font-medium">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-800 font-medium">
                                                     {item.namaPasien}
                                                 </td>
-                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-700 whitespace-nowrap">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center text-slate-700 whitespace-nowrap">
                                                     {item.tanggalKunjungan || item.tanggal_kunjungan || item.tanggal || '-'}
                                                 </td>
-                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-700 whitespace-nowrap">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center text-slate-700 whitespace-nowrap">
                                                     {displayTime}
                                                 </td>
-                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-700">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center text-slate-700">
                                                     {item.dokter}
                                                 </td>
-                                                <td className="px-4 lg:px-5 py-3.5 text-center">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center">
                                                     {isAppointment ? (
                                                         <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#d2e8ff] text-[#49baff] border-2 border-[#49baff]">
                                                             Appointment

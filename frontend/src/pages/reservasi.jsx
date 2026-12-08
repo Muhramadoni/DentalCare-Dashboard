@@ -505,7 +505,7 @@ export default function Reservasi({ onNavigate, onLogout }) {
                             return (
                                 <div
                                     key={item.id}
-                                    className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3"
+                                    className="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-100 space-y-2.5 sm:space-y-3"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <span className="text-sm font-semibold text-slate-800 leading-snug">
@@ -589,12 +589,12 @@ export default function Reservasi({ onNavigate, onLogout }) {
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-gray-200 text-xs sm:text-sm font-semibold text-slate-800 bg-white">
-                                    <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap">Nama Pasien</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Dokter</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Tanggal Kunjungan</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Waktu Kunjungan</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Status</th>
-                                    <th className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">Aksi</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap">Nama Pasien</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Dokter</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Tanggal Kunjungan</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Waktu Kunjungan</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Status</th>
+                                    <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-xs sm:text-sm font-medium text-slate-700">
@@ -617,27 +617,27 @@ export default function Reservasi({ onNavigate, onLogout }) {
                                                 className="hover:bg-gray-50/70 transition-colors"
                                             >
                                                 {/* Kolom 1: Nama Pasien */}
-                                                <td className="px-4 lg:px-5 py-3.5 text-slate-800 font-medium">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-800 font-medium">
                                                     {item.namaPasien}
                                                 </td>
 
                                                 {/* Kolom 2: Dokter */}
-                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-800">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center text-slate-800">
                                                     {item.dokter}
                                                 </td>
 
                                                 {/* Kolom 3: Tanggal Kunjungan */}
-                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-800 whitespace-nowrap">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center text-slate-800 whitespace-nowrap">
                                                     {item.tanggalKunjungan || item.tanggal_kunjungan || item.tanggal}
                                                 </td>
 
                                                 {/* Kolom 4: Waktu Kunjungan */}
-                                                <td className="px-4 lg:px-5 py-3.5 text-center text-slate-800 whitespace-nowrap">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center text-slate-800 whitespace-nowrap">
                                                     {item.waktuKunjungan || item.waktu_kunjungan || item.waktu}
                                                 </td>
 
                                                 {/* Kolom 5: Status */}
-                                                <td className="px-4 lg:px-5 py-3.5 text-center">
+                                                <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center">
                                                     {isAppointment ? (
                                                         <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-[#d2e8ff] text-[#49baff] border-2 border-[#49baff]">
                                                             Appointment

@@ -3,7 +3,7 @@ import logoImg from '../assets/image/logo-indentalcare.png'
 import { ChevronDownIcon, LogoutIcon, CalendarOutlineIcon, MenuIcon } from './icon'
 import ConfirmModal from './ConfirmModal'
 
-export default function PageHeader({ title, subtitle, actions, onLogout, onMenuOpen }) {
+export default function PageHeader({ title, subtitle, actions, onLogout, onMenuOpen, onLogoClick }) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false)
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
     const dropdownRef = useRef(null)
@@ -46,41 +46,47 @@ export default function PageHeader({ title, subtitle, actions, onLogout, onMenuO
             {/* Navbar Fixed Khusus HP & Tablet (< 1024px): Logo + Brand di Kiri, Hamburger di Kanan */}
             <header className="lg:hidden fixed top-0 inset-x-0 z-30 bg-[#001e2f] text-white px-4 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 sm:pt-[max(1rem,env(safe-area-inset-top))] sm:pb-4 shadow-md">
                 <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <button
+                        type="button"
+                        onClick={onLogoClick}
+                        className="flex items-center gap-2.5 sm:gap-3 min-w-0 text-left cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#49baff]/60"
+                        aria-label="Kembali ke halaman dashboard"
+                        title="Kembali ke Dashboard"
+                    >
                         <img
                             src={logoImg}
                             alt="Logo IN Dental Care"
                             loading="lazy"
                             decoding="async"
-                            className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+                            className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
                         />
                         <div className="flex flex-col justify-center min-w-0">
-                            <span className="text-sm sm:text-base font-semibold tracking-wide leading-tight truncate">
+                            <span className="text-[15px] sm:text-base font-semibold tracking-wide leading-tight truncate">
                                 <span className="text-[#0584bc]">IN DENTAL </span>
                                 <span className="text-[#adc91f]">CARE</span>
                             </span>
-                            <span className="text-[9px] sm:text-[10px] font-medium text-[#49baff] tracking-wider uppercase leading-tight truncate">
+                            <span className="text-[10px] sm:text-[11px] font-medium text-[#49baff] tracking-wider uppercase leading-tight truncate">
                                 Care For Every Smile
                             </span>
                         </div>
-                    </div>
+                    </button>
 
                     {onMenuOpen && (
                         <button
                             type="button"
                             onClick={onMenuOpen}
-                            className="w-10 h-10 sm:w-11 sm:h-11 -mr-1.5 rounded-xl text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0 flex items-center justify-center"
+                            className="w-11 h-11 -mr-1.5 rounded-xl text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0 flex items-center justify-center"
                             aria-label="Buka menu navigasi"
                             title="Menu"
                         >
-                            <MenuIcon className="w-6 h-6" />
+                            <MenuIcon className="w-7 h-7" />
                         </button>
                     )}
                 </div>
             </header>
 
             {/* Header Dashboard Lengkap Khusus Desktop (>= 1024px) */}
-            <header className="hidden lg:flex shrink-0 bg-white border-b border-slate-200/80 px-10 py-5 items-center justify-between gap-3 z-20">
+            <header className="hidden lg:flex shrink-0 bg-white border-b border-slate-200/80 px-8 xl:px-10 py-4 xl:py-5 items-center justify-between gap-3 z-20">
                 <div className="min-w-0">
                     <h1 className="text-xl font-semibold text-slate-800 tracking-tight">
                         {title}

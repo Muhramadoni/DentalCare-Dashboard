@@ -110,7 +110,7 @@ export default function Login({ onLoginSuccess }) {
     }
 
     return (
-        <div className="min-h-[100dvh] w-full flex flex-col lg:flex-row items-center justify-center lg:items-stretch bg-[#e8ecef] font-['Poppins'] select-none px-5 py-6 sm:px-6 sm:py-8 lg:p-0">
+        <div className="min-h-[100dvh] w-full flex flex-col lg:flex-row items-center justify-center lg:items-stretch bg-[#e8ecef] font-['Poppins'] select-none px-4 py-5 sm:px-6 sm:py-8 lg:p-0">
             {/* =========================================
                 BAGIAN KIRI: Foto Dokter (Hanya tampil di Desktop >= 1024px)
             ========================================= */}
@@ -129,22 +129,22 @@ export default function Login({ onLoginSuccess }) {
                 - Mobile & Tablet (< 1024px): Card pop-up terpusat dengan whitespace merata
                 - Desktop (>= 1024px): Panel kanan penuh
             ========================================= */}
-            <div className="w-full max-w-[440px] lg:max-w-none lg:w-1/2 lg:h-[100dvh] bg-white rounded-2xl sm:rounded-3xl lg:rounded-none shadow-2xl lg:shadow-none border border-slate-100 lg:border-0 flex flex-col justify-center items-center p-6 sm:p-8 lg:px-14 xl:px-24 lg:py-12 z-20 overflow-y-auto my-auto lg:my-0">
+            <div className="w-full max-w-[400px] sm:max-w-[440px] lg:max-w-none lg:w-1/2 lg:h-[100dvh] bg-white rounded-2xl sm:rounded-3xl lg:rounded-none shadow-2xl lg:shadow-none border border-slate-100 lg:border-0 flex flex-col justify-center items-center p-5 sm:p-8 lg:px-14 xl:px-24 lg:py-12 z-20 overflow-y-auto my-auto lg:my-0">
                 <div className="w-full max-w-[440px] flex flex-col">
                     {/* Logo Klinik Gigi */}
-                    <div className="flex justify-center mb-5 sm:mb-7">
+                    <div className="flex justify-center mb-4 sm:mb-6">
                         <img
                             src={logoImg}
                             alt="Logo IN Dental Care"
                             loading="lazy"
                             decoding="async"
-                            className="h-20 sm:h-24 lg:h-28 w-auto object-contain transition-transform duration-300 hover:scale-105"
+                            className="h-[clamp(4rem,13vw,6.75rem)] w-auto object-contain transition-transform duration-300 hover:scale-105"
                         />
                     </div>
 
                     {/* Heading & Sub-header (Rata Kiri sesuai foto desain) */}
-                    <div className="text-left mb-5 sm:mb-7">
-                        <h1 className="text-xl sm:text-2xl lg:text-[28px] font-bold text-slate-900 tracking-tight leading-snug">
+                    <div className="text-left mb-4 sm:mb-6">
+                        <h1 className="text-[clamp(1.2rem,3.6vw,1.75rem)] font-bold text-slate-900 tracking-tight leading-snug">
                             Selamat Datang
                         </h1>
                         <p className="text-xs sm:text-sm text-gray-500 mt-1 font-normal">

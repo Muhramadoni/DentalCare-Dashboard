@@ -3,6 +3,7 @@ import {
     ReservationIcon,
     DoctorIcon,
     ClearIcon,
+    CalendarOutlineIcon,
     ClockOutlineIcon,
     ChevronDownIcon,
 } from './icon'
@@ -324,12 +325,12 @@ export function ReservationModal({
     }
 
     return (
-        <div className="fixed top-0 inset-x-0 h-[100dvh] z-50 flex items-center justify-center px-5 py-6 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-hidden overscroll-contain">
-            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 max-h-[80dvh] sm:max-h-[84dvh] flex flex-col overflow-hidden my-auto">
+        <div className="fixed top-0 inset-x-0 h-[100dvh] z-50 flex items-center justify-center px-3.5 py-4 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-hidden overscroll-contain">
+            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 max-h-[84dvh] sm:max-h-[86dvh] flex flex-col overflow-hidden my-auto">
                 {/* Header Modal (Fixed, tidak ikut ke-scroll) */}
-                <div className="shrink-0 flex items-center justify-between px-5 pt-5 pb-3.5 sm:px-7 sm:pt-7 lg:px-8 border-b border-gray-100 bg-white">
-                    <div className="flex items-center gap-2.5">
-                        <ReservationIcon className="w-5 h-5 text-slate-700 shrink-0" />
+                <div className="shrink-0 flex items-center justify-between px-4 pt-4 pb-3 sm:px-7 sm:pt-6 lg:px-8 border-b border-gray-100 bg-white">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
+                        <ReservationIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-slate-700 shrink-0" />
                         <h2 className="text-sm sm:text-base font-semibold text-slate-800 tracking-tight">
                             {isEdit ? 'Update Reservasi Pasien' : 'Tambah Reservasi Baru'}
                         </h2>
@@ -345,8 +346,8 @@ export function ReservationModal({
                 </div>
 
                 {/* Body Modal (Scrollable) */}
-                <div ref={modalBodyRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-7 lg:px-8">
-                    <div className="pb-5 sm:pb-7 lg:pb-8">
+                <div ref={modalBodyRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-7 lg:px-8">
+                    <div className="pb-4 sm:pb-7 lg:pb-8">
                         {/* Pesan Error */}
                 {error && (
                     <div className="mt-4 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium">
@@ -375,7 +376,7 @@ export function ReservationModal({
                                 onChange={(e) => setNamaPasien(e.target.value)}
                                 placeholder="Nama Lengkap Pasien"
                                 disabled={isEdit}
-                                className={`w-full px-4 py-2.5 rounded-xl border text-sm placeholder:text-xs sm:placeholder:text-sm transition-all pr-10 ${isEdit
+                                className={`w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm transition-all pr-10 ${isEdit
                                     ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed select-none'
                                     : 'bg-white text-gray-800 placeholder-gray-400 border-gray-300 hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none'
                                     }`}
@@ -399,13 +400,18 @@ export function ReservationModal({
                             <label className="block text-xs sm:text-sm font-medium text-gray-800 mb-1.5">
                                 Tanggal Kunjungan
                             </label>
-                            <input
-                                type="date"
-                                value={tanggal}
-                                onChange={(e) => setTanggal(e.target.value)}
-                                onClick={(e) => e.target.showPicker?.()}
-                                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-800 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all cursor-pointer"
-                            />
+                            <div className="relative flex items-center">
+                                <input
+                                    type="date"
+                                    value={tanggal}
+                                    onChange={(e) => setTanggal(e.target.value)}
+                                    onClick={(e) => e.target.showPicker?.()}
+                                    className="w-full px-3.5 sm:px-4 py-2.5 pr-10 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-800 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all cursor-pointer"
+                                />
+                                <div className="absolute right-3.5 text-gray-600 pointer-events-none">
+                                    <CalendarOutlineIcon className="w-4 h-4" />
+                                </div>
+                            </div>
                         </div>
 
                         {/* Waktu Kunjungan */}
@@ -420,9 +426,9 @@ export function ReservationModal({
                                     value={waktu}
                                     onChange={(e) => setWaktu(e.target.value)}
                                     placeholder="09.42"
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all pr-10"
+                                    className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all pr-10"
                                 />
-                                <div className="absolute right-3 text-gray-800 pointer-events-none">
+                                <div className="absolute right-3.5 text-gray-600 pointer-events-none">
                                     <ClockOutlineIcon className="w-4 h-4" />
                                 </div>
                             </div>
@@ -433,7 +439,7 @@ export function ReservationModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {/* Dokter */}
                         <div>
-                            <div className="flex items-center justify-between mb-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                                 <label className="block text-xs sm:text-sm font-medium text-gray-800">
                                     Dokter
                                 </label>
@@ -476,7 +482,7 @@ export function ReservationModal({
                                         )
                                     })}
                                 </select>
-                                <div className="absolute right-3 text-gray-400 pointer-events-none">
+                                <div className="absolute right-3.5 text-gray-400 pointer-events-none">
                                     <ChevronDownIcon className="w-4 h-4" />
                                 </div>
                             </div>
@@ -501,7 +507,7 @@ export function ReservationModal({
                                     <option value="Appointment">Appointment</option>
                                     <option value="Reschedule">Reschedule</option>
                                 </select>
-                                <div className="absolute right-3 text-gray-400 pointer-events-none">
+                                <div className="absolute right-3.5 text-gray-400 pointer-events-none">
                                     <ChevronDownIcon className="w-4 h-4" />
                                 </div>
                             </div>
@@ -541,7 +547,7 @@ export function ReservationModal({
                             {/* Dropdown dokter pengganti */}
                             {pakaiDokterPengganti && (
                                 <div>
-                                    <div className="flex items-center justify-between mb-1.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                                         <label className="block text-xs sm:text-sm font-medium text-sky-800">
                                             Pilih Dokter Pengganti
                                         </label>
@@ -573,7 +579,7 @@ export function ReservationModal({
                                                 )
                                             })}
                                         </select>
-                                        <div className="absolute right-3 text-gray-400 pointer-events-none">
+                                        <div className="absolute right-3.5 text-gray-400 pointer-events-none">
                                             <ChevronDownIcon className="w-4 h-4" />
                                         </div>
                                     </div>
@@ -777,12 +783,12 @@ export function DoctorModal({
     }
 
     return (
-        <div className="fixed top-0 inset-x-0 h-[100dvh] z-50 flex items-center justify-center px-5 py-6 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-hidden overscroll-contain">
-            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 max-h-[80dvh] sm:max-h-[84dvh] flex flex-col overflow-hidden my-auto">
+        <div className="fixed top-0 inset-x-0 h-[100dvh] z-50 flex items-center justify-center px-3.5 py-4 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-hidden overscroll-contain">
+            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 max-h-[84dvh] sm:max-h-[86dvh] flex flex-col overflow-hidden my-auto">
                 {/* Header Modal (Fixed, tidak ikut ke-scroll) */}
-                <div className="shrink-0 flex items-center justify-between px-5 pt-5 pb-3.5 sm:px-6 sm:pt-6 lg:px-7 border-b border-gray-100 bg-white">
-                    <div className="flex items-center gap-2.5">
-                        <DoctorIcon className="w-5 h-5 text-slate-700 shrink-0" />
+                <div className="shrink-0 flex items-center justify-between px-4 pt-4 pb-3 sm:px-6 sm:pt-6 lg:px-7 border-b border-gray-100 bg-white">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
+                        <DoctorIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-slate-700 shrink-0" />
                         <h2 className="text-sm sm:text-base font-semibold text-slate-800 tracking-tight">
                             {isEdit ? 'Update Data Dokter' : 'Tambah Dokter Baru'}
                         </h2>
@@ -798,8 +804,8 @@ export function DoctorModal({
                 </div>
 
                 {/* Body Modal (Scrollable) */}
-                <div ref={modalBodyRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 lg:px-7">
-                    <div className="pb-5 sm:pb-6 lg:pb-7">
+                <div ref={modalBodyRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-7">
+                    <div className="pb-4 sm:pb-6 lg:pb-7">
                         {/* Pesan Error */}
                 {error && (
                     <div className="mt-3 px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium">
@@ -822,7 +828,7 @@ export function DoctorModal({
                                     value={nama}
                                     onChange={(e) => setNama(e.target.value)}
                                     placeholder="Nama Lengkap Dokter"
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all pr-10"
+                                    className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all pr-10"
                                 />
                                 {nama && (
                                     <button
@@ -847,7 +853,7 @@ export function DoctorModal({
                                     value={spesialisasi}
                                     onChange={(e) => setSpesialisasi(e.target.value)}
                                     placeholder="Masukkan Spesialisasi"
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all pr-10"
+                                    className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-gray-800 placeholder-gray-400 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none transition-all pr-10"
                                 />
                                 {spesialisasi && (
                                     <button

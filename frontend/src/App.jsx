@@ -12,7 +12,7 @@ const EMR = lazy(() => import('./pages/EMR'))
 // Indikator loading ringan saat komponen halaman diunduh secara dinamis (lazy load)
 function PageLoader() {
     return (
-        <div className="flex h-screen w-full items-center justify-center bg-[#f9f8ff] font-['Poppins'] select-none">
+        <div className="flex h-[100dvh] w-full items-center justify-center bg-[#f9f8ff] font-['Poppins'] select-none">
             <div className="flex flex-col items-center gap-3">
                 <div className="w-10 h-10 border-3 border-[#49baff]/20 border-t-[#49baff] rounded-full animate-spin"></div>
                 <span className="text-xs text-slate-500 font-medium tracking-wide">Memuat halaman...</span>
@@ -66,7 +66,7 @@ function App() {
     }, [])
 
     return (
-        <main className="w-full min-h-screen">
+        <main className="w-full min-h-[100dvh]">
             <Suspense fallback={<PageLoader />}>
                 {currentPage === 'login' && (
                     <Login

@@ -14,11 +14,20 @@ function SidebarContent({
     onRequestLogout,
 }) {
     return (
-        <div className="flex flex-col h-full justify-between gap-6">
+        <div className="flex flex-col gap-5">
             {/* Bagian Atas: Logo, Branding & Menu Navigasi */}
             <div>
-                <div className="flex items-center justify-between gap-2 px-1 sm:px-2 py-3 mb-6">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 px-1 sm:px-2 py-2.5 mb-4">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (onTabChange) onTabChange('ringkasan')
+                            if (onClose) onClose()
+                        }}
+                        className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#49baff]/60"
+                        aria-label="Kembali ke halaman dashboard"
+                        title="Kembali ke Dashboard"
+                    >
                         <img
                             src={logoImg}
                             alt="Logo IN Dental Care"
@@ -35,7 +44,7 @@ function SidebarContent({
                                 Care For Every Smile
                             </span>
                         </div>
-                    </div>
+                    </button>
 
                     {showCloseButton && (
                         <button
@@ -77,10 +86,10 @@ function SidebarContent({
                 </nav>
             </div>
 
-            {/* Bagian Bawah (Khusus Drawer HP & Tablet): Info Akun Admin & Ikon Logout di Sampingnya */}
+            {/* Info Akun Admin & Ikon Logout (Khusus Drawer HP & Tablet, tampil langsung di bawah menu) */}
             {onRequestLogout && (
                 <div className="pt-4 border-t border-white/10">
-                    <div className="flex items-center justify-between gap-2 px-1">
+                    <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-white/5 border border-white/10">
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                             <div className="w-9 h-9 rounded-full bg-[#49baff] text-white flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 shadow-xs">
                                 A
@@ -96,7 +105,7 @@ function SidebarContent({
                         <button
                             type="button"
                             onClick={onRequestLogout}
-                            className="w-9 h-9 rounded-xl text-red-300 hover:text-white hover:bg-red-500/20 active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
+                            className="w-9 h-9 rounded-xl bg-red-500/15 text-red-300 hover:text-white hover:bg-red-500/30 active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
                             title="Logout"
                             aria-label="Logout"
                         >
@@ -147,7 +156,7 @@ export default function Sidebar({
     return (
         <>
             {/* Sidebar Permanen untuk Desktop (lg >= 1024px) */}
-            <aside className="hidden lg:flex w-60 xl:w-[260px] h-[100dvh] bg-[#001e2f] text-white flex-col p-5 select-none shrink-0 sticky top-0 overflow-y-auto z-30 font-['Poppins']">
+            <aside className="hidden lg:flex w-56 xl:w-[260px] h-[100dvh] bg-[#001e2f] text-white flex-col p-4 xl:p-5 select-none shrink-0 sticky top-0 overflow-y-auto z-30 font-['Poppins']">
                 <SidebarContent activeTab={activeTab} onTabChange={onTabChange} />
             </aside>
 
@@ -166,7 +175,7 @@ export default function Sidebar({
                     />
 
                     {/* Panel Drawer */}
-                    <aside className="relative w-72 max-w-[82vw] h-[100dvh] bg-[#001e2f] text-white flex flex-col p-5 select-none overflow-y-auto overscroll-contain shadow-2xl z-10 font-['Poppins'] animate-fadeIn">
+                    <aside className="relative w-[min(17.5rem,82vw)] h-full bg-[#001e2f] text-white flex flex-col px-4 sm:px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none overflow-y-auto overscroll-contain shadow-2xl z-10 font-['Poppins'] animate-fadeIn">
                         <SidebarContent
                             activeTab={activeTab}
                             onTabChange={onTabChange}

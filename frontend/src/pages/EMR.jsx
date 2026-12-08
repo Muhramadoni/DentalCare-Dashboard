@@ -8,6 +8,7 @@ import {
     ChevronDownIcon,
     CheckIcon,
     ClearIcon,
+    CalendarOutlineIcon,
     FilterResetIcon,
     SearchIcon,
     SpinnerIcon,
@@ -903,7 +904,7 @@ export default function EMR({ onNavigate, onLogout }) {
                ==================================================== */}
             <div className="flex flex-col gap-4">
                 {/* Card Form Input Langsung */}
-                <div ref={formCardRef} className="scroll-mt-18 sm:scroll-mt-20 lg:scroll-mt-4 bg-white rounded-2xl p-4 sm:p-6 lg:p-8 shadow-sm border border-slate-100 flex flex-col">
+                <div ref={formCardRef} className="scroll-mt-18 sm:scroll-mt-20 lg:scroll-mt-4 bg-white rounded-2xl p-3.5 sm:p-5 lg:p-8 shadow-sm border border-slate-100 flex flex-col">
                     {/* Alert Notifikasi Error */}
                     {formError && (
                         <div
@@ -1089,18 +1090,25 @@ export default function EMR({ onNavigate, onLogout }) {
                                 <label className="block text-xs sm:text-sm font-medium text-gray-800 mb-1.5">
                                     Tanggal Pemeriksaan
                                 </label>
-                                <input
-                                    type="date"
-                                    value={inputTanggal}
-                                    onChange={(e) => setInputTanggal(e.target.value)}
-                                    onClick={(e) => !editingId && !isPatientLocked && e.target.showPicker?.()}
-                                    disabled={Boolean(editingId) || isPatientLocked}
-                                    readOnly={Boolean(editingId) || isPatientLocked}
-                                    className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm transition-all ${editingId || isPatientLocked
-                                        ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed pointer-events-none'
-                                        : 'border-gray-300 text-gray-800 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none cursor-pointer'
-                                        }`}
-                                />
+                                <div className="relative flex items-center">
+                                    <input
+                                        type="date"
+                                        value={inputTanggal}
+                                        onChange={(e) => setInputTanggal(e.target.value)}
+                                        onClick={(e) => !editingId && !isPatientLocked && e.target.showPicker?.()}
+                                        disabled={Boolean(editingId) || isPatientLocked}
+                                        readOnly={Boolean(editingId) || isPatientLocked}
+                                        className={`w-full pl-4 pr-10 py-2.5 rounded-xl border text-xs sm:text-sm transition-all ${editingId || isPatientLocked
+                                            ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed pointer-events-none'
+                                            : 'border-gray-300 text-gray-800 bg-white hover:border-gray-400 focus:border-[#49baff] focus:ring-2 focus:ring-[#49baff]/20 focus:outline-none cursor-pointer'
+                                            }`}
+                                    />
+                                    <div
+                                        className={`absolute right-3.5 pointer-events-none ${editingId || isPatientLocked ? 'text-gray-300' : 'text-gray-500'}`}
+                                    >
+                                        <CalendarOutlineIcon className="w-4 h-4" />
+                                    </div>
+                                </div>
                             </div>
 
                             {/* Dokter Pemeriksa */}
@@ -1337,7 +1345,7 @@ export default function EMR({ onNavigate, onLogout }) {
                         {/* Filter Rentang Tanggal & Dropdown */}
                         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full xl:w-auto xl:justify-end">
                             {/* Rentang Tanggal */}
-                            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:flex sm:items-center sm:gap-2">
+                            <div className="grid grid-cols-1 min-[420px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:flex sm:items-center sm:gap-2">
                                 <div className="relative flex items-center min-w-0 sm:w-36">
                                     <input
                                         type="date"
@@ -1345,11 +1353,14 @@ export default function EMR({ onNavigate, onLogout }) {
                                         onChange={(e) => applyFilter(setStartDate, e.target.value)}
                                         onClick={(e) => e.target.showPicker?.()}
                                         aria-label="Tanggal mulai"
-                                        className="w-full pl-2.5 sm:pl-3 pr-2 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-700 bg-white hover:border-gray-400 focus:border-[#49baff] focus:outline-none cursor-pointer"
+                                        className="w-full pl-2.5 sm:pl-3 pr-8 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-700 bg-white hover:border-gray-400 focus:border-[#49baff] focus:outline-none cursor-pointer"
                                     />
+                                    <div className="absolute right-2.5 text-gray-400 pointer-events-none">
+                                        <CalendarOutlineIcon className="w-4 h-4" />
+                                    </div>
                                 </div>
 
-                                <span className="text-gray-400 text-xs text-center">-</span>
+                                <span className="hidden min-[420px]:inline text-gray-400 text-xs text-center">-</span>
 
                                 <div className="relative flex items-center min-w-0 sm:w-36">
                                     <input
@@ -1358,13 +1369,16 @@ export default function EMR({ onNavigate, onLogout }) {
                                         onChange={(e) => applyFilter(setEndDate, e.target.value)}
                                         onClick={(e) => e.target.showPicker?.()}
                                         aria-label="Tanggal selesai"
-                                        className="w-full pl-2.5 sm:pl-3 pr-2 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-700 bg-white hover:border-gray-400 focus:border-[#49baff] focus:outline-none cursor-pointer"
+                                        className="w-full pl-2.5 sm:pl-3 pr-8 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-700 bg-white hover:border-gray-400 focus:border-[#49baff] focus:outline-none cursor-pointer"
                                     />
+                                    <div className="absolute right-2.5 text-gray-400 pointer-events-none">
+                                        <CalendarOutlineIcon className="w-4 h-4" />
+                                    </div>
                                 </div>
                             </div>
 
                             {/* Dropdown Pasien, Dokter & Reset */}
-                            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:flex items-center gap-2">
+                            <div className="grid grid-cols-1 min-[380px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:flex items-center gap-2">
                                 {/* Dropdown Filter Pasien (Bisa Search / Ketik Nama) */}
                                 <div ref={pasienFilterRef} className="relative min-w-0 sm:w-44 md:w-48">
                                     <button
@@ -1655,15 +1669,15 @@ export default function EMR({ onNavigate, onLogout }) {
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="border-b border-gray-200 text-xs sm:text-sm font-semibold text-slate-800 bg-white">
-                                            <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap">Nama Pasien</th>
-                                            <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap text-center">Tanggal Pemeriksaan</th>
-                                            <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap text-center">Regio</th>
-                                            <th className="px-4 lg:px-5 py-3.5 min-w-[180px]">Anamnesa (Diagnosa)</th>
-                                            <th className="px-4 lg:px-5 py-3.5 min-w-[180px]">Tindakan Pelayanan</th>
-                                            <th className="px-4 lg:px-5 py-3.5 min-w-[160px]">PF (Resep)</th>
-                                            <th className="px-4 lg:px-5 py-3.5 min-w-[160px]">Terapi (Prosedur)</th>
-                                            <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap">Dokter</th>
-                                            <th className="px-4 lg:px-5 py-3.5 whitespace-nowrap text-center">Aksi</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap">Nama Pasien</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap text-center">Tanggal Pemeriksaan</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap text-center">Regio</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 min-w-[150px] lg:min-w-[180px]">Anamnesa (Diagnosa)</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 min-w-[150px] lg:min-w-[180px]">Tindakan Pelayanan</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 min-w-[140px] lg:min-w-[160px]">PF (Resep)</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 min-w-[140px] lg:min-w-[160px]">Terapi (Prosedur)</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap">Dokter</th>
+                                            <th className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 whitespace-nowrap text-center">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100 text-xs sm:text-sm font-medium text-slate-700">
@@ -1679,32 +1693,32 @@ export default function EMR({ onNavigate, onLogout }) {
                                                             : 'hover:bg-gray-50/80'
                                                             }`}
                                                     >
-                                                        <td className="px-4 lg:px-5 py-3.5 text-slate-800 whitespace-nowrap">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-800 whitespace-nowrap">
                                                             {item.namaPasien}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap text-slate-800">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap text-slate-800">
                                                             {toDisplayDate(item.tanggalPemeriksaan || item.tanggal_pemeriksaan || item.tanggal || item.tanggalIso)}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap text-slate-800">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap text-slate-800">
                                                             {item.regio}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-slate-700">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-700">
                                                             {item.anamnesa}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-slate-700">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-700">
                                                             {item.tindakan}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-slate-700">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-700">
                                                             {item.resep}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-slate-700">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-700">
                                                             {item.terapi}
                                                         </td>
-                                                        <td className="px-4 lg:px-5 py-3.5 text-slate-800 whitespace-nowrap font-normal">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-slate-800 whitespace-nowrap font-normal">
                                                             {item.dokter}
                                                         </td>
                                                         {/* Kolom 9: Aksi (Edit & Hapus) */}
-                                                        <td className="px-4 lg:px-5 py-3.5 text-center whitespace-nowrap">
+                                                        <td className="px-3 lg:px-4 xl:px-5 py-3 lg:py-3.5 text-center whitespace-nowrap">
                                                             <div className="flex items-center justify-center gap-2">
                                                                 {/* Tombol Edit */}
                                                                 <button

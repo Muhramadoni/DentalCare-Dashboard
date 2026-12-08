@@ -315,7 +315,7 @@ export default function Dokter({ onNavigate, onLogout }) {
 
             {/* 2. Grid Card Dokter (1 Kolom HP, 2 Kolom Tablet, 3 Kolom Desktop Besar) */}
             {!isLoading && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 pb-4 sm:pb-8 items-start">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-5 xl:gap-6 pb-4 sm:pb-8 items-start">
                     {dokterList.length > 0 ? (
                         dokterList.map((doctor) => {
                             const schedules = getDoctorSchedule(doctor)
@@ -351,27 +351,27 @@ export default function Dokter({ onNavigate, onLogout }) {
                                             </div>
 
                                             {/* Tombol Aksi */}
-                                            <div className="flex items-center gap-2 shrink-0">
+                                            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                                                 {/* Edit Button */}
                                                 <button
                                                     type="button"
                                                     onClick={() => handleOpenEditModal(doctor)}
-                                                    className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#e5ff8f] hover:bg-[#d6f552] active:scale-95 text-[#728905] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                                                    className="w-8 h-8 rounded-full bg-[#e5ff8f] hover:bg-[#d6f552] active:scale-95 text-[#728905] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
                                                     title="Edit Dokter"
                                                     aria-label="Edit Dokter"
                                                 >
-                                                    <EditIcon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                                                    <EditIcon className="w-3.5 h-3.5" />
                                                 </button>
 
                                                 {/* Delete Button */}
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDeleteDoctor(doctor.id, doctor.nama)}
-                                                    className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#fddada] hover:bg-[#fca5a5] active:scale-95 text-[#e31e1e] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                                                    className="w-8 h-8 rounded-full bg-[#fddada] hover:bg-[#fca5a5] active:scale-95 text-[#e31e1e] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
                                                     title="Hapus Dokter"
                                                     aria-label="Hapus Dokter"
                                                 >
-                                                    <TrashIcon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                                                    <TrashIcon className="w-3.5 h-3.5" />
                                                 </button>
                                             </div>
                                         </div>

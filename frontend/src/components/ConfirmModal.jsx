@@ -31,13 +31,13 @@ export default function ConfirmModal({
     }
 
     return (
-        <div className="fixed top-0 inset-x-0 h-[100dvh] z-[60] flex items-center justify-center px-5 py-6 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-y-auto overscroll-contain">
-            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 relative my-auto max-h-[80dvh] sm:max-h-[84dvh] overflow-y-auto overscroll-contain">
-                <div className="p-5 sm:p-7 flex flex-col">
+        <div className="fixed top-0 inset-x-0 h-[100dvh] z-[60] flex items-center justify-center px-3.5 py-4 sm:px-6 sm:py-8 bg-slate-900/40 backdrop-blur-xs font-['Poppins'] animate-fadeIn overflow-y-auto overscroll-contain">
+            <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 relative my-auto max-h-[84dvh] sm:max-h-[86dvh] overflow-y-auto overscroll-contain">
+                <div className="p-4 sm:p-7 flex flex-col">
                     {/* Header Icon & Close Button */}
                 <div className="flex items-start justify-between">
                     <div
-                        className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs ${
+                        className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-xs ${
                             isLogout || isDanger
                                 ? 'bg-red-50 text-red-600 border border-red-200'
                                 : isWarning
@@ -46,17 +46,17 @@ export default function ConfirmModal({
                         }`}
                     >
                         {isLogout ? (
-                            <LogoutIcon className="w-6 h-6" />
+                            <LogoutIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                         ) : isWarning ? (
-                            <ErrorIcon className="w-6 h-6 text-amber-600" />
+                            <ErrorIcon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
                         ) : isDanger ? (
                             isAlert ? (
-                                <ErrorIcon className="w-6 h-6 text-red-600" />
+                                <ErrorIcon className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
                             ) : (
-                                <TrashIcon className="w-6 h-6 text-red-600" />
+                                <TrashIcon className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
                             )
                         ) : (
-                            <ErrorIcon className="w-6 h-6" />
+                            <ErrorIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                         )}
                     </div>
                     <button
