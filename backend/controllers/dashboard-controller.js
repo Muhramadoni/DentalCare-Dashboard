@@ -7,7 +7,7 @@ const { getTodayActivities } = require('../utils/activity-logger');
 /**
  * GET /api/v1/dashboard/summary
  * Mengambil rekap statistik harian:
- * - Total reservasi hari ini
+ * - Total jadwal kunjungan hari ini
  * - Rekap status reservasi ('Appointment' dan 'Reschedule')
  * - Jumlah dokter aktif
  * - Daftar reservasi terbaru untuk tabel ringkasan
@@ -37,7 +37,7 @@ const getSummary = async (req, res, next) => {
 
     // 2. Jalankan query agregasi secara paralel (efisiensi respon <300ms sesuai Target G4 & NFR-1)
     const [
-      totalReservasiHariIni,
+      totalJadwalKunjunganHariIni,
       totalAppointment,
       totalReschedule,
       totalDokter,
@@ -45,7 +45,7 @@ const getSummary = async (req, res, next) => {
       daftarReservasi,
       emrList,
     ] = await Promise.all([
-      // Total reservasi hari ini: hanya menghitung reservasi dengan tanggal kunjungan hari ini
+      // Total jadwal kunjungan hari ini: hanya menghitung reservasi dengan tanggal kunjungan hari ini
       prisma.reservasi.count({
         where: filterHariIni,
       }),
@@ -233,7 +233,7 @@ const getSummary = async (req, res, next) => {
       success: true,
       message: 'Data ringkasan operasional dashboard berhasil diambil.',
       data: {
-        totalReservasiHariIni,
+        totalJadwalKunjunganHariIni,
         totalDokter,
         totalDokterAktif: dokterAktifList.length,
         totalDokterPraktikHariIni,
@@ -242,7 +242,7 @@ const getSummary = async (req, res, next) => {
           reschedule: totalReschedule,
         },
         cards: {
-          totalReservasiHariIni,
+          totalJadwalKunjunganHariIni,
           totalDokter,
           dokterPraktik: totalDokterPraktikHariIni,
           dokterAktif: dokterAktifList.length,

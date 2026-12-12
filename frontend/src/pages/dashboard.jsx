@@ -109,7 +109,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
 
     // State untuk data ringkasan dari backend (awal: 0 / kosong)
     const [summary, setSummary] = useState({
-        totalReservasiHariIni: 0,
+        totalJadwalKunjunganHariIni: 0,
         totalDokter: 0,
         totalDokterAktif: 0,
         totalDokterPraktikHariIni: 0,
@@ -211,15 +211,15 @@ export default function Dashboard({ onNavigate, onLogout }) {
                 throw new Error(result?.error?.message || 'Gagal memuat data ringkasan dashboard.')
             }
 
-            let liveActiveDoctorCount = result.data?.totalDokterPraktikHariIni ?? 0
+            let livePracticeDoctorCount = result.data?.totalDokterPraktikHariIni ?? 0
 
-            // Hitung secara real-time dokter yang berstatus AKTIF hari ini (selaras 100% dengan halaman Dokter)
+            // Hitung dokter yang memiliki jadwal praktik aktif hari ini, selaras dengan halaman Dokter.
             if (dokterRes && dokterRes.ok) {
                 try {
                     const dokterData = await dokterRes.json()
                     if (dokterData.success && Array.isArray(dokterData.data)) {
                         const activeList = dokterData.data.filter((doc) => calculateDoctorStatus(doc).isActive)
-                        liveActiveDoctorCount = activeList.length
+                        livePracticeDoctorCount = activeList.length
                     }
                 } catch {
                     // Fallback to backend count
@@ -243,8 +243,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
 
             setSummary({
                 ...result.data,
-                totalDokterPraktikHariIni: liveActiveDoctorCount,
-                totalDokterAktif: liveActiveDoctorCount,
+                totalDokterPraktikHariIni: livePracticeDoctorCount,
                 trenEmr: trenEmr || {
                     diagnosa: [],
                     regio: [],
@@ -319,7 +318,7 @@ export default function Dashboard({ onNavigate, onLogout }) {
     }, [selectedTrendTab])
 
     // Nilai animasi counter untuk Stat Cards (hanya terikat pada statsReady, BUKAN selectedTrendTab / chartReady)
-    const animatedReservasi = useCountUp(summary.totalReservasiHariIni ?? 0, 1000, statsReady)
+    const animatedReservasi = useCountUp(summary.totalJadwalKunjunganHariIni ?? 0, 1000, statsReady)
     const animatedDokterAktif = useCountUp(
         summary.totalDokterPraktikHariIni ?? summary.totalDokterAktif ?? 0,
         1000,

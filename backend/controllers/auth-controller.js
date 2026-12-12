@@ -16,15 +16,17 @@ const login = async (req, res, next) => {
     const { email, password } = req.body;
 
     // --- Validasi input dasar ---
-    if (!email || !password) {
+    const emailIsEmpty = typeof email !== 'string' || email.trim() === '';
+    const passwordIsEmpty = typeof password !== 'string' || password.trim() === '';
+    if (emailIsEmpty || passwordIsEmpty) {
       return res.status(400).json({
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
           message: 'Email dan password wajib diisi.',
           details: [
-            !email && { field: 'email', issue: 'Email tidak boleh kosong.' },
-            !password && { field: 'password', issue: 'Password tidak boleh kosong.' },
+            emailIsEmpty && { field: 'email', issue: 'Silahkan masukkan email Anda.' },
+            passwordIsEmpty && { field: 'password', issue: 'Silahkan masukkan password anda' },
           ].filter(Boolean),
         },
       });

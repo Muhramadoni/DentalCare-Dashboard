@@ -11,6 +11,7 @@ import { toDateInputValue, toDisplayDate } from '../utils/date'
 import {
     getDayNameFromDate,
     doctorHasScheduleOnDay,
+    getDoctorSchedule,
     DAYS_CAPITALIZED,
 } from '../utils/doctorStatus'
 import { useLockBodyScroll } from '../utils/useLockBodyScroll'
@@ -674,13 +675,7 @@ export function DoctorModal({
                         return d
                     })
 
-                const rawJadwal =
-                    (Array.isArray(initialData.jadwalMuchtar) && initialData.jadwalMuchtar.length > 0)
-                        ? initialData.jadwalMuchtar
-                        : ((Array.isArray(initialData.jadwal) && initialData.jadwal.length > 0)
-                            ? initialData.jadwal
-                            : [])
-
+                const rawJadwal = getDoctorSchedule(initialData)
                 setMuchtarDays(mapSchedule(rawJadwal))
             } else {
                 setNama('')
@@ -747,7 +742,7 @@ export function DoctorModal({
             const isSameNama = nama.trim().toLowerCase() === (initialData?.nama || '').trim().toLowerCase()
             const isSameSpesialisasi = spesialisasi.trim().toLowerCase() === (initialData?.spesialisasi || '').trim().toLowerCase()
 
-            const origJadwal = (initialData?.jadwalMuchtar || initialData?.jadwal || [])
+            const origJadwal = getDoctorSchedule(initialData)
                 .map((j) => `${(j.hari || '').toLowerCase()}_${(j.jam || '').replace(/\s+/g, '')}`)
                 .sort()
                 .join('|')
@@ -756,8 +751,11 @@ export function DoctorModal({
                 .sort()
                 .join('|')
             const isSameSchedule = origJadwal === newJadwal
+            const hasLegacyScheduleFormat = Array.isArray(initialData?.jadwal_json) ||
+                (initialData?.jadwal_json &&
+                    Object.prototype.hasOwnProperty.call(initialData.jadwal_json, 'jadwal'))
 
-            if (isSameNama && isSameSpesialisasi && isSameSchedule) {
+            if (isSameNama && isSameSpesialisasi && isSameSchedule && !hasLegacyScheduleFormat) {
                 const noChangeMsg = 'Anda belum mengubah data apapun pada dokter ini.'
                 setError(noChangeMsg)
                 if (onNoChange) {
@@ -774,7 +772,6 @@ export function DoctorModal({
             status: initialData?.status || 'Aktif',
             cabang: 'Muchtar',
             cabangMuchtar: true,
-            jadwal: activeMuchtar,
             jadwalMuchtar: activeMuchtar,
         }
 

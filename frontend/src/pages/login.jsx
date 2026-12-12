@@ -31,7 +31,7 @@ export default function Login({ onLoginSuccess }) {
 
         // 1. Validasi Email
         if (!emailTrimmed) {
-            setEmailError('Silakan masukkan email Anda.')
+            setEmailError('Silahkan masukkan email Anda.')
             hasError = true
         } else {
             // Validasi format email
@@ -43,8 +43,8 @@ export default function Login({ onLoginSuccess }) {
         }
 
         // 2. Validasi Password
-        if (!password) {
-            setPasswordError('Silakan masukkan password Anda.')
+        if (!password.trim()) {
+            setPasswordError('Silahkan masukkan password anda')
             hasError = true
         }
 

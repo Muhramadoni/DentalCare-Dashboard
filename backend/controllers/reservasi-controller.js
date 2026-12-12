@@ -591,33 +591,14 @@ const getDoctors = async (req, res, next) => {
       orderBy: { id: 'asc' },
     });
 
-    const formattedDoctors = doctors.map((doc) => {
-      let jadwalList = [];
-
-      if (doc.jadwal_json && typeof doc.jadwal_json === 'object') {
-        if (Array.isArray(doc.jadwal_json)) {
-          jadwalList = doc.jadwal_json;
-        } else {
-          const muchtarList = Array.isArray(doc.jadwal_json.jadwalMuchtar) ? doc.jadwal_json.jadwalMuchtar : [];
-          if (Array.isArray(doc.jadwal_json.jadwal) && doc.jadwal_json.jadwal.length > 0) {
-            jadwalList = doc.jadwal_json.jadwal;
-          } else {
-            jadwalList = muchtarList;
-          }
-        }
-      }
-
-      return {
-        id: doc.id,
-        nama: doc.nama,
-        spesialisasi: doc.spesialisasi || '',
-        cabang: doc.cabang || '',
-        status: doc.status || 'Aktif',
-        jadwal_json: doc.jadwal_json,
-        jadwal: jadwalList,
-        jadwalMuchtar: Array.isArray(doc.jadwal_json?.jadwalMuchtar) ? doc.jadwal_json.jadwalMuchtar : [],
-      };
-    });
+    const formattedDoctors = doctors.map((doc) => ({
+      id: doc.id,
+      nama: doc.nama,
+      spesialisasi: doc.spesialisasi || '',
+      cabang: doc.cabang || '',
+      status: doc.status || 'Aktif',
+      jadwal_json: doc.jadwal_json,
+    }));
 
     return res.status(200).json({
       success: true,

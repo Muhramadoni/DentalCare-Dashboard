@@ -90,7 +90,7 @@ Menyimpan data dokter gigi dan jadwal fleksibelnya.
 * `nama` (`VARCHAR`, Not Null) — Nama lengkap dokter gigi
 * `spesialisasi` (`VARCHAR`) — Spesialisasi bidang medis gigi
 * `cabang` (`VARCHAR`) — Lokasi cabang klinik (Contoh: Garuda)
-* `jadwal_json` (`JSONB`) — Menyimpan konfigurasi hari & jam praktik fleksibel
+* `jadwal_json` (`JSONB`) — Menyimpan konfigurasi jadwal dalam format kanonis `{"cabangMuchtar": true, "jadwalMuchtar": [{"hari": "Senin", "jam": "09.00 - 13.00"}]}`; jadwal lama dengan key `jadwal` tetap dibaca saat kompatibilitas. Endpoint dokter mengirim jadwal melalui `jadwal_json` saja, tanpa alias jadwal di level atas.
 * `status` (`VARCHAR`) — Status dokter (misal: Aktif / Tidak Aktif)
 
 ---

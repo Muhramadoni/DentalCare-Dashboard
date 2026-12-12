@@ -141,7 +141,6 @@ export default function Dokter({ onNavigate, onLogout }) {
                         status: data.status,
                         cabangMuchtar: data.cabangMuchtar,
                         jadwalMuchtar: data.jadwalMuchtar,
-                        jadwal: data.jadwal,
                     }),
                 })
 
@@ -169,7 +168,6 @@ export default function Dokter({ onNavigate, onLogout }) {
                         status: data.status,
                         cabangMuchtar: data.cabangMuchtar,
                         jadwalMuchtar: data.jadwalMuchtar,
-                        jadwal: data.jadwal,
                     }),
                 })
 

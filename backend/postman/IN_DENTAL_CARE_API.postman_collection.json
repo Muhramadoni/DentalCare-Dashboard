@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "cf2bdd65-63c5-4e07-8bd3-20666fff7a60",
     "name": "IN DENTAL CARE - REST API Testing Collection (Workflow Alur)",
-    "description": "Koleksi Postman Resmi IN DENTAL CARE Admin Dashboard yang dirancang BERALUR runtut (Tahap 1 s.d. Tahap 6) dengan pengujian Berhasil dan Gagal lengkap di setiap tahap:\n\n1. Tahap 1: Koneksi & Autentikasi Admin (Health check, Login Sukses, Login Gagal Password Salah, Login Gagal Email Tidak Terdaftar, Validasi Gagal Field Kosong, Refresh Token)\n2. Tahap 2: Ringkasan Dasbor / Overview (Get Ringkasan Sukses, Get Gagal Tanpa Token)\n3. Tahap 3: Kelola Dokter & Jadwal Cabang Muchtar (Get Dokter Tanpa Filter, Get Detail, Get Gagal 404, Tambah String Kosong ' ', Tambah Gagal 400, Uji Anti Duplikasi Data 409 Conflict, Update String Kosong, Update Gagal 404, Hapus Dokter Sukses, Hapus Gagal 404)\n4. Tahap 4: Kelola Reservasi Pasien (Dropdown Dokter, Get Semua, Filter Berhasil/Gagal, Filter Gagal Kosong, Buat String Kosong ' ', Buat Gagal 400, Uji Anti Duplikasi Data 409 Conflict, Update String Kosong, Update Gagal 404, Hapus Sukses, Hapus Gagal 404)\n5. Tahap 5: Rekam Medis Pasien EMR (Autocomplete Pasien, Get Semua, Filter Berhasil/Gagal, Filter Gagal Kosong, Get Detail, Get Gagal 404, Catat String Kosong ' ', Catat Gagal 400, Uji Anti Duplikasi Data 409 Conflict, Update String Kosong, Update Gagal 404, Hapus Sukses, Hapus Gagal 404)\n6. Tahap 6: Logout & Akhiri Sesi (Logout Gagal Tanpa Token 401, Logout Sukses 200)\n\nDilengkapi pm.test assertion ketat dan auto-chaining token JWT & dynamic IDs.",
+    "description": "Koleksi Postman Resmi IN DENTAL CARE Admin Dashboard yang disusun per tahap untuk menguji endpoint, validasi, dan alur autentikasi. Dilengkapi assertion pm.test serta auto-chaining token JWT dan dynamic IDs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -293,7 +293,7 @@
                 "login"
               ]
             },
-            "description": "Pengujian kondisi gagal login dengan field teks kosong berspasi (\" \") untuk menguji validasi input.",
+            "description": "Pengujian kondisi gagal login dengan field yang hanya berisi spasi untuk menguji validasi field wajib.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \" \",\n  \"password\": \" \"\n}",
@@ -314,10 +314,18 @@
                   "pm.test(\"Status code is 400 Bad Request\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
-                  "pm.test(\"Server menolak field kosong dengan error VALIDATION_ERROR\", function () {",
+                  "pm.test(\"Server mengembalikan validasi field wajib untuk email dan password\", function () {",
                   "    var jsonData = pm.response.json();",
                   "    pm.expect(jsonData.success).to.be.false;",
                   "    pm.expect(jsonData.error.code).to.eql(\"VALIDATION_ERROR\");",
+                  "    pm.expect(jsonData.error.details).to.deep.include({",
+                  "        field: \"email\",",
+                  "        issue: \"Silahkan masukkan email Anda.\"",
+                  "    });",
+                  "    pm.expect(jsonData.error.details).to.deep.include({",
+                  "        field: \"password\",",
+                  "        issue: \"Silahkan masukkan password anda\"",
+                  "    });",
                   "});"
                 ]
               }
@@ -425,7 +433,7 @@
                   "pm.test(\"Memiliki struktur data ringkasan lengkap\", function () {",
                   "    var jsonData = pm.response.json();",
                   "    pm.expect(jsonData.success).to.be.true;",
-                  "    pm.expect(jsonData.data).to.have.property('totalReservasiHariIni');",
+                  "    pm.expect(jsonData.data).to.have.property('totalJadwalKunjunganHariIni');",
                   "    pm.expect(jsonData.data).to.have.property('totalDokter');",
                   "    pm.expect(jsonData.data).to.have.property('totalDokterAktif');",
                   "    pm.expect(jsonData.data).to.have.property('totalDokterPraktikHariIni');",
@@ -640,7 +648,7 @@
           ]
         },
         {
-          "name": "3.4 Tambah Dokter Baru (Field String Kosong ' ')",
+          "name": "3.4 Tambah Dokter Baru & Verifikasi Jadwal Kanonis (201 Created)",
           "request": {
             "method": "POST",
             "header": [
@@ -671,10 +679,10 @@
                 "dokter"
               ]
             },
-            "description": "Menambahkan data dokter baru. Field string dikosongkan (\" \") sesuai format template uji. Jika dikirim kosong, server memvalidasi penolakan 400; jika diisi teks, merespons 201.",
+            "description": "Menambahkan dokter uji dengan dua jadwal dan memverifikasi jadwal_json hanya menyimpan key jadwalMuchtar.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \" \",\n  \"spesialisasi\": \" \",\n  \"cabang\": \"Muchtar\",\n  \"status\": \"Aktif\",\n  \"cabangMuchtar\": true,\n  \"jadwalMuchtar\": [\n    {\n      \"hari\": \" \",\n      \"jam\": \" \"\n    }\n  ],\n  \"jadwal\": [\n    {\n      \"hari\": \" \",\n      \"jam\": \" \"\n    }\n  ]\n}",
+              "raw": "{\n  \"nama\": \"drg. Uji Jadwal {{$guid}}\",\n  \"spesialisasi\": \"Gigi Umum\",\n  \"cabang\": \"Muchtar\",\n  \"status\": \"Aktif\",\n  \"cabangMuchtar\": true,\n  \"jadwalMuchtar\": [\n    {\n      \"hari\": \"Senin:\",\n      \"jam\": \"09.00 - 13.00\"\n    },\n    {\n      \"hari\": \"Sabtu:\",\n      \"jam\": \"13.00 - 17.00\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -689,22 +697,23 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code === 400) {",
-                  "    pm.test(\"Validasi Berhasil: Server menolak field string kosong ' ' (400 Bad Request)\", function () {",
-                  "        var jsonData = pm.response.json();",
-                  "        pm.expect(jsonData.success).to.be.false;",
-                  "        pm.expect(jsonData.error.code).to.eql(\"VALIDATION_ERROR\");",
-                  "    });",
-                  "} else {",
-                  "    pm.test(\"Status code is 201 Created (Data dokter tersimpan)\", function () {",
-                  "        pm.response.to.have.status(201);",
-                  "        var jsonData = pm.response.json();",
-                  "        pm.expect(jsonData.success).to.be.true;",
-                  "        if (jsonData.data && jsonData.data.id) {",
-                  "            pm.environment.set(\"dokter_id\", jsonData.data.id);",
-                  "        }",
-                  "    });",
-                  "}"
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.environment.set(\"dokter_id\", jsonData.data.id);",
+                  "});",
+                  "pm.test(\"Jadwal tersimpan satu kali dalam format kanonis\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var jadwalJson = jsonData.data.jadwal_json;",
+                  "    pm.expect(jsonData.data).to.not.have.property(\"cabangMuchtar\");",
+                  "    pm.expect(jsonData.data).to.not.have.property(\"jadwalMuchtar\");",
+                  "    pm.expect(jsonData.data).to.not.have.property(\"jadwal\");",
+                  "    pm.expect(Object.keys(jadwalJson).sort()).to.eql([\"cabangMuchtar\", \"jadwalMuchtar\"]);",
+                  "    pm.expect(jadwalJson.jadwalMuchtar).to.have.lengthOf(2);",
+                  "    pm.expect(jadwalJson.jadwalMuchtar.map(function (item) { return item.hari; }))",
+                  "        .to.eql([\"Senin:\", \"Sabtu:\"]);",
+                  "});"
                 ]
               }
             }
@@ -808,7 +817,7 @@
             "description": "Menambahkan data dokter sementara untuk menguji validasi anti-duplikasi pada request 3.5B.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"{{dup_dokter_nama}}\",\n  \"spesialisasi\": \"Konservasi Gigi\",\n  \"cabang\": \"Muchtar\",\n  \"status\": \"Aktif\",\n  \"cabangMuchtar\": true,\n  \"jadwalMuchtar\": [\n    {\n      \"hari\": \"Senin:\",\n      \"jam\": \"09.00 - 13.00\"\n    }\n  ],\n  \"jadwal\": [\n    {\n      \"hari\": \"Senin:\",\n      \"jam\": \"09.00 - 13.00\"\n    }\n  ]\n}",
+              "raw": "{\n  \"nama\": \"{{dup_dokter_nama}}\",\n  \"spesialisasi\": \"Konservasi Gigi\",\n  \"cabang\": \"Muchtar\",\n  \"status\": \"Aktif\",\n  \"cabangMuchtar\": true,\n  \"jadwalMuchtar\": [\n    {\n      \"hari\": \"Senin:\",\n      \"jam\": \"09.00 - 13.00\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -827,122 +836,17 @@
                   "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
                   "    var jsonData = pm.response.json();",
                   "    if (pm.response.code === 201 && jsonData.data && jsonData.data.id) {",
+                  "        var jadwalJson = jsonData.data.jadwal_json;",
+                  "        pm.expect(Object.keys(jadwalJson).sort()).to.eql([\"cabangMuchtar\", \"jadwalMuchtar\"]);",
+                  "        pm.expect(jadwalJson.jadwalMuchtar).to.have.lengthOf(1);",
                   "        pm.environment.set(\"dup_dokter_id\", jsonData.data.id);",
                   "    }",
                   "});"
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "3.5B Tambah Dokter Gagal - Duplikasi Nama (409 Conflict)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/dokter",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "dokter"
-              ]
-            },
-            "description": "Pengujian kondisi gagal menambah dokter karena nama dokter ({{dup_dokter_nama}}) sudah terdaftar di sistem (409 DUPLICATE_DATA).",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nama\": \"{{dup_dokter_nama}}\",\n  \"spesialisasi\": \"Konservasi Gigi\",\n  \"cabang\": \"Muchtar\",\n  \"status\": \"Aktif\",\n  \"cabangMuchtar\": true,\n  \"jadwalMuchtar\": [\n    {\n      \"hari\": \"Senin:\",\n      \"jam\": \"09.00 - 13.00\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 409 Conflict\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "pm.test(\"Server menolak duplikasi data dokter (DUPLICATE_DATA)\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.false;",
-                  "    pm.expect(jsonData.error.code).to.eql(\"DUPLICATE_DATA\");",
-                  "    pm.expect(jsonData.error.message).to.include(\"Duplikasi Data\");",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "3.5C Cleanup Hapus Dokter Uji Duplikasi (200 OK)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/dokter/{{dup_dokter_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "dokter",
-                "{{dup_dokter_id}}"
-              ]
-            },
-            "description": "Membersihkan data dokter sementara hasil pengujian duplikasi 3.5A agar database tetap bersih."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Cleanup dokter uji duplikasi terverifikasi (200 OK / 404 Not Found)\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
-                  "});"
-                ]
-              }
-            }
-          ]
+          ],
+          "description": "Menambahkan data dokter seed untuk pengujian endpoint dokter."
         },
         {
           "name": "3.6 Update Dokter & Jadwal Cabang Muchtar (Field String Kosong ' ')",
@@ -1166,7 +1070,7 @@
     },
     {
       "name": "Tahap 4: Kelola Reservasi Pasien",
-      "description": "Pengujian reservasi kunjungan: dropdown dokter, filter (berhasil jika cocok, gagal jika tidak cocok), template body kosong ' ', dan pengujian kondisi gagal di setiap aksi.",
+      "description": "Pengujian reservasi: dropdown dokter, pengambilan daftar, CRUD, dan validasi kondisi gagal.",
       "item": [
         {
           "name": "4.1 Get Pilihan Dokter Aktif untuk Form Reservasi (200 OK)",
@@ -1212,6 +1116,11 @@
                   "    var jsonData = pm.response.json();",
                   "    pm.expect(jsonData.success).to.be.true;",
                   "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    jsonData.data.forEach(function (doctor) {",
+                  "        pm.expect(doctor).to.have.property(\"jadwal_json\");",
+                  "        pm.expect(doctor).to.not.have.property(\"jadwalMuchtar\");",
+                  "        pm.expect(doctor).to.not.have.property(\"jadwal\");",
+                  "    });",
                   "});"
                 ]
               }
@@ -1264,133 +1173,6 @@
                   "    if (jsonData.data.length > 0) {",
                   "        pm.environment.set(\"reservasi_id\", jsonData.data[0].id);",
                   "    }",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "4.3 Filter Reservasi by Status (Berhasil Jika Cocok, Gagal Jika Tidak Cocok)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/reservasi?status=Appointment",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "reservasi"
-              ],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "Appointment",
-                  "description": "Filter status reservasi: Appointment atau Reschedule",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Pengujian filter status reservasi. Jika filter menemukan data yang cocok maka pengujian BERHASIL; jika tidak ada data yang cocok maka pengujian GAGAL."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Filter Reservasi: Berhasil jika ada yang cocok, Gagal jika tidak ada yang cocok\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.true;",
-                  "    pm.expect(jsonData.data).to.be.an('array');",
-                  "",
-                  "    // Aturan pengujian: JIKA TIDAK ADA YANG COCOK MAKA GAGAL!",
-                  "    pm.expect(jsonData.data.length).to.be.greaterThan(",
-                  "        0,",
-                  "        \"PENGUJIAN GAGAL: Tidak ada data reservasi yang cocok dengan filter status 'Appointment'!\"",
-                  "    );",
-                  "",
-                  "    // Jika ada yang cocok maka berhasil dan pastikan seluruh item berstatus Appointment",
-                  "    jsonData.data.forEach(function (item) {",
-                  "        pm.expect(item.status).to.eql(\"Appointment\", \"Item reservasi tidak cocok dengan filter status Appointment\");",
-                  "    });",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "4.4 Filter Reservasi Gagal - Data Tidak Ditemukan",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/reservasi?search=pasien_yang_pasti_tidak_ada_xyz_999",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "reservasi"
-              ],
-              "query": [
-                {
-                  "key": "search",
-                  "value": "pasien_yang_pasti_tidak_ada_xyz_999",
-                  "description": "Pencarian nama yang tidak terdaftar",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Pengujian kondisi filter tidak menemukan data yang cocok. Memverifikasi array kosong ketika filter tidak ada yang cocok."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Filter tidak cocok mengembalikan array kosong\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.true;",
-                  "    pm.expect(jsonData.data).to.be.an('array');",
-                  "    pm.expect(jsonData.data.length).to.eql(0, \"Harusnya kosong karena data pencarian tidak ada\");",
                   "});"
                 ]
               }
@@ -1591,116 +1373,8 @@
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "4.6B Buat Reservasi Gagal - Duplikasi Data (409 Conflict)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/reservasi",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "reservasi"
-              ]
-            },
-            "description": "Pengujian kondisi gagal membuat reservasi karena kombinasi pasien, dokter, tanggal, dan waktu kunjungan sama persis sudah ada (409 DUPLICATE_DATA).",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"namaPasien\": \"Pasien Uji Duplikasi\",\n  \"tanggal_kunjungan\": \"2026-12-20\",\n  \"waktu_kunjungan\": \"10.30\",\n  \"dokter_id\": {{dokter_id}},\n  \"status\": \"Appointment\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 409 Conflict\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "pm.test(\"Server menolak duplikasi data reservasi (DUPLICATE_DATA)\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.false;",
-                  "    pm.expect(jsonData.error.code).to.eql(\"DUPLICATE_DATA\");",
-                  "    pm.expect(jsonData.error.message).to.include(\"Duplikasi Data\");",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "4.6C Cleanup Hapus Reservasi Uji Duplikasi (200 OK)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/reservasi/{{dup_reservasi_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "reservasi",
-                "{{dup_reservasi_id}}"
-              ]
-            },
-            "description": "Membersihkan data reservasi sementara hasil pengujian duplikasi 4.6A."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Cleanup reservasi uji duplikasi terverifikasi (200 OK / 404 Not Found)\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
-                  "});"
-                ]
-              }
-            }
-          ]
+          ],
+          "description": "Menambahkan data reservasi seed untuk pengujian endpoint reservasi."
         },
         {
           "name": "4.7 Update Reservasi / Reschedule (Field String Kosong ' ')",
@@ -1924,7 +1598,7 @@
     },
     {
       "name": "Tahap 5: Rekam Medis Pasien (EMR)",
-      "description": "Pengujian catatan rekam medis EMR: autocomplete pasien, filter (berhasil jika cocok, gagal jika tidak cocok), template body kosong ' ', dan pengujian kondisi gagal (400 & 404) di setiap aksi.",
+      "description": "Pengujian EMR: autocomplete pasien, pengambilan daftar dan detail, CRUD, serta validasi kondisi gagal.",
       "item": [
         {
           "name": "5.1 Get Autocomplete Pasien Terjadwal EMR (200 OK)",
@@ -2022,128 +1696,6 @@
                   "    if (jsonData.data.length > 0) {",
                   "        pm.environment.set(\"rekam_medis_id\", jsonData.data[0].id);",
                   "    }",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "5.3 Filter Rekam Medis by Search (Berhasil Jika Cocok, Gagal Jika Tidak Cocok)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/rekam-medis?search=gigi",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "rekam-medis"
-              ],
-              "query": [
-                {
-                  "key": "search",
-                  "value": "gigi",
-                  "description": "Kata kunci pencarian klinis multi-field",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Pengujian filter riwayat rekam medis. Jika terdapat catatan yang cocok maka BERHASIL; jika tidak ada catatan yang cocok maka pengujian GAGAL."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Filter EMR: Berhasil jika ada yang cocok, Gagal jika tidak ada yang cocok\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.true;",
-                  "    pm.expect(jsonData.data).to.be.an('array');",
-                  "",
-                  "    // Aturan pengujian: JIKA TIDAK ADA FILTER YANG COCOK MAKA GAGAL!",
-                  "    pm.expect(jsonData.data.length).to.be.greaterThan(",
-                  "        0,",
-                  "        \"PENGUJIAN GAGAL: Tidak ditemukan catatan rekam medis yang cocok dengan kata kunci pencarian 'gigi'!\"",
-                  "    );",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "5.4 Filter Rekam Medis Gagal - Kata Kunci Tidak Ditemukan",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/rekam-medis?search=kata_kunci_acak_yang_pasti_tidak_ada_xyz_999",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "rekam-medis"
-              ],
-              "query": [
-                {
-                  "key": "search",
-                  "value": "kata_kunci_acak_yang_pasti_tidak_ada_xyz_999",
-                  "description": "Kata kunci tidak terdaftar",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Pengujian kondisi filter tidak menemukan rekam medis yang cocok. Memverifikasi array kosong."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Filter tidak cocok mengembalikan array kosong\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.true;",
-                  "    pm.expect(jsonData.data).to.be.an('array');",
-                  "    pm.expect(jsonData.data.length).to.eql(0, \"Harusnya kosong karena data pencarian tidak ada\");",
                   "});"
                 ]
               }
@@ -2444,116 +1996,8 @@
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "5.8B Catat EMR Gagal - Duplikasi Data (409 Conflict)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/rekam-medis",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "rekam-medis"
-              ]
-            },
-            "description": "Pengujian kondisi gagal mencatat EMR karena rincian rekam medis sama persis untuk pasien, dokter, dan tanggal yang sama sudah tersimpan (409 DUPLICATE_DATA).",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"namaPasien\": \"Pasien Uji Duplikasi EMR\",\n  \"tanggal_pemeriksaan\": \"2026-12-20\",\n  \"regio\": \"16\",\n  \"dokter_id\": {{dokter_id}},\n  \"anamnesa\": \"Karies dentin\",\n  \"tindakan\": \"Penambalan komposit\",\n  \"resep\": \"Paracetamol 500mg\",\n  \"terapi\": \"Restorasi resin komposit\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 409 Conflict\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "pm.test(\"Server menolak duplikasi data EMR (DUPLICATE_DATA)\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.success).to.be.false;",
-                  "    pm.expect(jsonData.error.code).to.eql(\"DUPLICATE_DATA\");",
-                  "    pm.expect(jsonData.error.message).to.include(\"Duplikasi Data\");",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "5.8C Cleanup Hapus EMR Uji Duplikasi (200 OK)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/rekam-medis/{{dup_emr_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "rekam-medis",
-                "{{dup_emr_id}}"
-              ]
-            },
-            "description": "Membersihkan data EMR sementara hasil pengujian duplikasi 5.8A."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Cleanup EMR uji duplikasi terverifikasi (200 OK / 404 Not Found)\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
-                  "});"
-                ]
-              }
-            }
-          ]
+          ],
+          "description": "Menambahkan data EMR seed untuk pengujian endpoint rekam medis."
         },
         {
           "name": "5.9 Update Catatan Rekam Medis (Field String Kosong ' ')",

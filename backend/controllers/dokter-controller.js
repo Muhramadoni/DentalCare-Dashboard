@@ -4,6 +4,30 @@
 const prisma = require('../config/prisma');
 const { recordActivity } = require('../utils/activity-logger');
 
+const normalizeDoctorSchedule = (scheduleData, branchValue) => {
+  const source = scheduleData && typeof scheduleData === 'object' ? scheduleData : {};
+  const scheduleList = Array.isArray(scheduleData)
+    ? scheduleData
+    : Array.isArray(source.jadwalMuchtar)
+      ? source.jadwalMuchtar
+      : source.jadwal;
+
+  return {
+    jadwalMuchtar: Array.isArray(scheduleList)
+      ? scheduleList.filter((schedule) =>
+        schedule &&
+        typeof schedule.hari === 'string' &&
+        schedule.hari.trim() &&
+        typeof schedule.jam === 'string' &&
+        schedule.jam.trim()
+      )
+      : [],
+    cabangMuchtar: branchValue !== undefined
+      ? Boolean(branchValue)
+      : Boolean(source.cabangMuchtar),
+  };
+};
+
 /**
  * Helper: Memformat item dokter dari Prisma untuk konsumsi frontend
  * Membongkar jadwal_json jika ada agar kompatibel dengan state frontend
@@ -11,21 +35,6 @@ const { recordActivity } = require('../utils/activity-logger');
  * @returns {Object}
  */
 const formatDoctorItem = (item) => {
-  let jadwalParsed = {};
-  if (item.jadwal_json) {
-    if (typeof item.jadwal_json === 'object') {
-      if (Array.isArray(item.jadwal_json)) {
-        jadwalParsed = { jadwal: item.jadwal_json };
-      } else {
-        jadwalParsed = item.jadwal_json;
-      }
-    }
-  }
-
-    const hasMuchtar = jadwalParsed.cabangMuchtar !== undefined
-    ? jadwalParsed.cabangMuchtar
-    : (item.cabang ? item.cabang.toLowerCase().includes('muchtar') : true);
-
   return {
     id: item.id,
     nama: item.nama,
@@ -33,9 +42,6 @@ const formatDoctorItem = (item) => {
     cabang: item.cabang || '',
     status: item.status || 'Aktif',
     jadwal_json: item.jadwal_json,
-    cabangMuchtar: hasMuchtar,
-    jadwalMuchtar: jadwalParsed.jadwalMuchtar || jadwalParsed.jadwal || [],
-    jadwal: jadwalParsed.jadwal || jadwalParsed.jadwalMuchtar || [],
   };
 };
 
@@ -175,15 +181,13 @@ const createDokter = async (req, res, next) => {
       });
     }
 
-    // Susun jadwal_json
-    let jadwal_json = req.body.jadwal_json;
-    if (!jadwal_json) {
-      jadwal_json = {
-        jadwal: req.body.jadwal || [],
-        jadwalMuchtar: req.body.jadwalMuchtar || [],
-        cabangMuchtar: Boolean(req.body.cabangMuchtar),
-      };
-    }
+    const scheduleData = req.body.jadwal_json !== undefined
+      ? req.body.jadwal_json
+      : req.body;
+    const branchValue = req.body.cabangMuchtar !== undefined
+      ? req.body.cabangMuchtar
+      : scheduleData && scheduleData.cabangMuchtar;
+    const jadwal_json = normalizeDoctorSchedule(scheduleData, branchValue);
 
     const newDoctor = await prisma.dokter.create({
       data: {
@@ -275,24 +279,26 @@ const updateDokter = async (req, res, next) => {
       dataToUpdate.status = req.body.status.trim();
     }
 
-    // Perbarui jadwal_json jika ada perubahan
-    if (req.body.jadwal_json !== undefined) {
-      dataToUpdate.jadwal_json = req.body.jadwal_json;
-    } else if (
-      req.body.jadwal ||
-      req.body.jadwalMuchtar ||
+    // Simpan jadwal dalam satu format kanonis, sambil tetap menerima payload lama.
+    if (
+      req.body.jadwal_json !== undefined ||
+      req.body.jadwal !== undefined ||
+      req.body.jadwalMuchtar !== undefined ||
       req.body.cabangMuchtar !== undefined
     ) {
       const currentJson = existingDoctor.jadwal_json && typeof existingDoctor.jadwal_json === 'object'
         ? existingDoctor.jadwal_json
         : {};
+      const scheduleData = req.body.jadwal_json !== undefined
+        ? req.body.jadwal_json
+        : req.body.jadwal !== undefined || req.body.jadwalMuchtar !== undefined
+          ? req.body
+          : currentJson;
+      const fallbackBranch = req.body.cabangMuchtar !== undefined
+        ? req.body.cabangMuchtar
+        : currentJson.cabangMuchtar;
 
-      dataToUpdate.jadwal_json = {
-        ...currentJson,
-        jadwal: req.body.jadwal !== undefined ? req.body.jadwal : currentJson.jadwal || [],
-        jadwalMuchtar: req.body.jadwalMuchtar !== undefined ? req.body.jadwalMuchtar : currentJson.jadwalMuchtar || [],
-        cabangMuchtar: req.body.cabangMuchtar !== undefined ? Boolean(req.body.cabangMuchtar) : currentJson.cabangMuchtar,
-      };
+      dataToUpdate.jadwal_json = normalizeDoctorSchedule(scheduleData, fallbackBranch);
     }
 
     const updatedDoctor = await prisma.dokter.update({
