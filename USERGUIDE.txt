@@ -1,0 +1,213 @@
+PANDUAN PENGGUNA
+IN DENTAL CARE - ADMIN DASHBOARD
+================================
+
+1. TENTANG APLIKASI
+
+IN DENTAL CARE Admin Dashboard digunakan oleh admin klinik untuk melihat
+ringkasan operasional, mengelola reservasi, mengatur data dan jadwal dokter,
+serta mencatat dan mencari Rekam Medis Elektronik (EMR).
+
+Panduan ini menjelaskan penggunaan fitur yang tersedia pada aplikasi saat ini.
+Menu utama setelah login adalah:
+  - Ringkasan Utama
+  - Kelola Reservasi
+  - Kelola Dokter
+  - EMR
+
+
+2. MEMULAI DAN LOGIN
+
+1. Buka alamat website yang diberikan oleh pengelola klinik.
+2. Masukkan email admin dan password yang telah diberikan kepada Anda.
+3. Tekan tombol "Login".
+4. Jika berhasil, aplikasi akan membuka halaman Ringkasan Utama.
+
+Jika email atau password salah, periksa kembali pengetikan dan gunakan tombol
+ikon mata untuk memeriksa password. Jika muncul pesan terlalu banyak percobaan,
+tunggu 15 menit sebelum mencoba kembali. Jika server tidak dapat dihubungi,
+hubungi pengelola sistem.
+
+Sesi login berakhir saat tab atau browser ditutup. Token sesi disimpan untuk
+tab tersebut; jangan membagikan akun atau membiarkan komputer klinik terbuka
+tanpa pengawasan.
+
+
+3. NAVIGASI DAN KELUAR
+
+Gunakan menu samping untuk berpindah halaman. Pada komputer, menu tampil di sisi
+kiri. Pada HP atau tablet, tekan tombol menu (ikon tiga garis) di bagian atas
+untuk membuka navigasi.
+
+Untuk kembali ke Ringkasan Utama, pilih menu tersebut atau tekan logo klinik.
+Untuk keluar, pilih profil Admin lalu "Logout" pada komputer. Pada HP/tablet,
+buka menu navigasi dan tekan tombol Logout. Konfirmasikan dengan "Ya, Logout".
+
+
+4. RINGKASAN UTAMA
+
+Halaman ini menampilkan gambaran aktivitas klinik:
+  - Jadwal Kunjungan Hari Ini: jumlah reservasi yang dijadwalkan hari ini.
+  - Dokter Praktik Hari Ini: jumlah dokter yang sedang memiliki jadwal praktik.
+  - Tren Pelayanan Medis: grafik berdasarkan Diagnosa, Regio (Gigi), atau
+    Tindakan. Pilih tab untuk mengganti kategori.
+  - Riwayat Aktivitas: aktivitas tambah, pembaruan, dan penghapusan yang
+    tercatat pada hari berjalan.
+  - Daftar Reservasi Pasien: ringkasan reservasi terbaru. Pilih "Lihat Semua"
+    untuk membuka Kelola Reservasi.
+
+Ringkasan diperbarui saat halaman dibuka dan saat aplikasi aktif kembali.
+Riwayat aktivitas pada dashboard adalah ringkasan harian dan dapat kembali
+kosong pada hari berikutnya.
+
+
+5. MENGELOLA RESERVASI
+
+5.1 Melihat dan mencari reservasi
+
+1. Buka menu "Kelola Reservasi".
+2. Gunakan kolom "Cari nama pasien" untuk mencari reservasi.
+3. Gunakan pilihan status untuk menampilkan Semua Status, Appointment, atau
+   Reschedule.
+4. Pindah halaman dengan kontrol pagination jika daftar memiliki lebih dari
+   satu halaman.
+
+5.2 Menambahkan reservasi
+
+1. Tekan "Tambah Reservasi".
+2. Isi nama pasien, tanggal kunjungan, dan waktu kunjungan.
+3. Pilih dokter. Daftar dokter menyesuaikan jadwal praktik pada hari yang
+   dipilih. Jika tidak ada dokter yang tersedia, pilih tanggal lain atau
+   koordinasikan jadwal dengan pengelola klinik.
+4. Pilih status Appointment atau Reschedule.
+5. Tekan tombol tambah/simpan pada formulir dan pastikan notifikasi berhasil
+   muncul.
+
+5.3 Mengubah reservasi
+
+1. Tekan "Edit" pada reservasi yang akan diubah.
+2. Nama pasien tidak dapat diubah pada formulir edit. Ubah tanggal, waktu,
+   dokter, atau status sesuai kebutuhan.
+3. Jika dokter utama berhalangan, centang "Dokter Pengganti", lalu pilih dokter
+   pengganti. Pastikan dokter pengganti yang dipilih benar.
+4. Simpan perubahan. Aplikasi akan memberi tahu jika tidak ada perubahan atau
+   data tidak dapat disimpan.
+
+5.4 Menghapus reservasi
+
+1. Tekan "Hapus" pada reservasi yang dimaksud.
+2. Periksa nama pasien pada dialog konfirmasi.
+3. Pilih "Ya, Hapus" hanya jika Anda yakin; tindakan ini tidak dapat dibatalkan.
+
+Menghapus reservasi tidak menghapus riwayat EMR yang telah dimiliki pasien.
+Profil pasien yang tidak memiliki reservasi lain maupun EMR dapat dibersihkan
+oleh sistem.
+
+
+6. MENGELOLA DOKTER DAN JADWAL
+
+6.1 Menambahkan dokter
+
+1. Buka menu "Kelola Dokter", lalu tekan "Tambah Dokter".
+2. Isi nama lengkap dokter dan spesialisasi.
+3. Pada bagian "Jadwal Praktek Cabang Muchtar", centang setiap hari praktik.
+4. Isi jam mulai dan jam berakhir untuk setiap hari yang dicentang.
+5. Tekan "Tambah +" dan pastikan notifikasi berhasil muncul.
+
+Gunakan nama dokter yang benar dan hindari mendaftarkan dokter yang sama lebih
+dari sekali. Status Aktif/Tidak Aktif dihitung berdasarkan jadwal hari ini dan
+waktu saat ini.
+
+6.2 Mengubah jadwal atau data dokter
+
+1. Tekan ikon/tombol Edit pada kartu dokter.
+2. Ubah nama, spesialisasi, atau hari dan jam praktik sesuai informasi terbaru.
+3. Tekan "Simpan Perubahan".
+
+6.3 Menghapus dokter
+
+1. Tekan tombol Hapus pada kartu dokter.
+2. Baca peringatan pada dialog sebelum mengonfirmasi.
+3. Penghapusan dokter juga menghapus reservasi dan rekam medis yang terkait
+   dengan dokter tersebut. Tindakan ini tidak dapat dibatalkan. Jika ragu,
+   batalkan dan minta persetujuan penanggung jawab klinik.
+
+
+7. MENCATAT DAN MENGELOLA EMR
+
+7.1 Membuat catatan EMR
+
+1. Buka menu "EMR".
+2. Pada "Pilih Pasien", ketik atau cari nama, kemudian pilih pasien dari daftar.
+   Pasien dengan status Reschedule tidak dapat dipilih untuk pencatatan baru.
+3. Setelah pasien yang memenuhi syarat dipilih, tanggal pemeriksaan dan dokter
+   pemeriksa akan diisi dari reservasi dan dikunci oleh aplikasi.
+4. Lengkapi semua kolom:
+     Regio (Gigi)             Nomor regio/gigi; pisahkan beberapa regio dengan
+                              koma, contoh: 16, 21.
+     Anamnesa (Diagnosa)      Diagnosa atau anamnesa pemeriksaan.
+     Tindakan Pelayanan       Tindakan yang diberikan.
+     PF (Resep)               Resep obat.
+     Terapi (Prosedur)        Rencana/prosedur terapi.
+5. Tekan "Simpan EMR +" dan ikuti dialog konfirmasi jika ditampilkan.
+6. Pastikan notifikasi berhasil muncul dan catatan tampil pada tabel riwayat.
+
+Kolom klinis wajib diisi. Jika pasien berstatus Reschedule, sesuaikan
+reservasinya terlebih dahulu sebelum membuat EMR.
+
+7.2 Mengedit EMR
+
+1. Cari catatan yang akan diperbarui pada tabel riwayat.
+2. Tekan "Edit". Formulir akan berpindah ke bagian atas halaman dan terisi
+   dengan data catatan tersebut.
+3. Ubah informasi klinis yang benar, lalu tekan "Simpan Perubahan".
+4. Pastikan notifikasi berhasil muncul. Jika tidak ada perubahan, aplikasi
+   akan memberi tahu dan mengembalikan formulir ke kondisi kosong.
+
+7.3 Mencari, memfilter, dan mengunduh riwayat
+
+1. Gunakan "Cari data rekam medis" untuk mencari data pada kolom pasien,
+   dokter, tanggal, regio, diagnosa, tindakan, resep, atau terapi.
+2. Persempit daftar dengan tanggal mulai dan tanggal selesai, filter pasien,
+   dan filter dokter. Filter dapat digunakan bersama-sama.
+3. Tekan tombol Reset Filter untuk menghapus pencarian dan seluruh filter.
+4. Tekan "Unduh Excel" untuk mengunduh data yang sedang tampil setelah filter
+   diterapkan. File yang dihasilkan berformat .xlsx.
+5. Gunakan pagination tabel untuk melihat halaman data lainnya.
+
+7.4 Menghapus EMR
+
+1. Tekan tombol Hapus pada catatan yang benar.
+2. Periksa kembali pasien dan catatan pada dialog konfirmasi.
+3. Pilih "Ya, Hapus" hanya jika yakin. Penghapusan tidak dapat dibatalkan.
+
+
+8. PESAN KENDALA UMUM
+
+  - Tidak bisa login:
+    Periksa email dan password. Jika percobaan dibatasi, tunggu 15 menit.
+  - Halaman menampilkan kesalahan saat memuat data:
+    Periksa koneksi internet, tekan "Coba Lagi" jika tersedia, lalu hubungi
+    pengelola sistem jika kendala berlanjut.
+  - Tidak ada dokter pada tanggal reservasi:
+    Periksa tanggal yang dipilih atau minta pengelola memperbarui jadwal dokter.
+  - Pasien tidak tersedia untuk EMR:
+    Pastikan reservasi pasien sudah tercatat dan statusnya bukan Reschedule.
+  - Data tidak dapat disimpan atau muncul pemberitahuan duplikasi:
+    Periksa kembali isian dan data yang sudah ada. Hindari menekan tombol simpan
+    berulang kali.
+  - Tombol Unduh Excel tidak aktif:
+    Tidak ada data yang cocok dengan pencarian/filter saat ini. Reset filter
+    atau ubah kriteria pencarian.
+
+
+9. PENGGUNAAN DATA KLINIK
+
+Data reservasi dan EMR merupakan informasi operasional dan kesehatan pasien.
+Gunakan hanya untuk keperluan pelayanan klinik, pastikan data yang dimasukkan
+benar, dan jangan membagikan atau mengunduhnya ke perangkat/lokasi yang tidak
+diizinkan. Selalu logout setelah selesai menggunakan dashboard pada perangkat
+bersama.
+
+================================
+Dokumen ini menjelaskan penggunaan website IN DENTAL CARE Admin Dashboard.
