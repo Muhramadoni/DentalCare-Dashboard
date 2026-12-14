@@ -3,6 +3,7 @@
 
 const prisma = require('../config/prisma');
 const { recordActivity } = require('../utils/activity-logger');
+const { calculateDoctorStatus } = require('../utils/doctor-status');
 
 /**
  * Helper: Mengurai format tanggal masukan menjadi objek Date yang valid
@@ -231,16 +232,15 @@ const createReservasi = async (req, res, next) => {
             nama: cleanDoctorName,
             spesialisasi: 'Dokter Gigi Umum',
             cabang: cabang || 'Muchtar',
-            status: 'Aktif',
           },
         });
       }
     }
 
-    // Jika dokter belum terpilih, fallback ke dokter aktif yang ada atau buat default
+    // Jika dokter belum terpilih, fallback ke dokter yang ada atau buat default
     if (!selectedDokter) {
       selectedDokter = await prisma.dokter.findFirst({
-        where: { status: 'Aktif' },
+        orderBy: { id: 'asc' },
       });
 
       if (!selectedDokter) {
@@ -249,7 +249,6 @@ const createReservasi = async (req, res, next) => {
             nama: 'drg. Indira Nugrahani',
             spesialisasi: 'Konservasi Gigi (Sp.KG)',
             cabang: cabang || 'Muchtar',
-            status: 'Aktif',
           },
         });
       }
@@ -392,7 +391,6 @@ const updateReservasi = async (req, res, next) => {
             nama: cleanDoctorName,
             spesialisasi: 'Dokter Gigi Umum',
             cabang: req.body.cabang || 'Muchtar',
-            status: 'Aktif',
           },
         });
       }
@@ -578,14 +576,13 @@ const deleteReservasi = async (req, res, next) => {
  */
 const getDoctors = async (req, res, next) => {
   try {
-    // Ambil seluruh daftar dokter beserta jadwal praktiknya agar frontend dapat men-disable dokter yang tidak aktif
+    // Ambil seluruh daftar dokter beserta jadwal praktiknya dengan status real-time
     const doctors = await prisma.dokter.findMany({
       select: {
         id: true,
         nama: true,
         spesialisasi: true,
         cabang: true,
-        status: true,
         jadwal_json: true,
       },
       orderBy: { id: 'asc' },
@@ -596,7 +593,7 @@ const getDoctors = async (req, res, next) => {
       nama: doc.nama,
       spesialisasi: doc.spesialisasi || '',
       cabang: doc.cabang || '',
-      status: doc.status || 'Aktif',
+      status: calculateDoctorStatus(doc).label,
       jadwal_json: doc.jadwal_json,
     }));
 

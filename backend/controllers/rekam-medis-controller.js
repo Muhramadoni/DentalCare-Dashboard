@@ -390,7 +390,6 @@ const createRekamMedis = async (req, res, next) => {
             nama: cleanDocName,
             spesialisasi: 'Dokter Gigi Umum',
             cabang: 'Muchtar',
-            status: 'Aktif',
           },
         });
       }
@@ -601,7 +600,7 @@ const updateRekamMedis = async (req, res, next) => {
       });
       if (!dokter) {
         dokter = await prisma.dokter.create({
-          data: { nama: cleanDoc, spesialisasi: 'Dokter Gigi Umum', cabang: 'Muchtar', status: 'Aktif' },
+          data: { nama: cleanDoc, spesialisasi: 'Dokter Gigi Umum', cabang: 'Muchtar' },
         });
       }
       dataToUpdate.dokter_id = dokter.id;

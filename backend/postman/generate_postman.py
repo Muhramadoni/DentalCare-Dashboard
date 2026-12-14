@@ -314,18 +314,19 @@ pm.test("Token baru berhasil diperbarui dan disimpan", function () {
         method="GET",
         url_path="/api/v1/dashboard/summary",
         auth_bearer=True,
-        description="Mengambil statistik operasional: total reservasi hari ini, dokter aktif, dokter praktik Cabang Muchtar, tabel overview reservasi, dan aktivitas terkini.",
+        description="Mengambil statistik operasional: total reservasi hari ini, dokter aktif real-time (berdasarkan hari, jam mulai, dan jam akhir praktik), tabel overview reservasi, dan aktivitas terkini.",
         test_script="""
 pm.test("Status code is 200 OK", function () {
     pm.response.to.have.status(200);
 });
-pm.test("Memiliki struktur data ringkasan lengkap", function () {
+pm.test("Memiliki struktur data ringkasan lengkap dan sinkron", function () {
     var jsonData = pm.response.json();
     pm.expect(jsonData.success).to.be.true;
     pm.expect(jsonData.data).to.have.property('totalJadwalKunjunganHariIni');
     pm.expect(jsonData.data).to.have.property('totalDokter');
     pm.expect(jsonData.data).to.have.property('totalDokterAktif');
     pm.expect(jsonData.data).to.have.property('totalDokterPraktikHariIni');
+    pm.expect(jsonData.data.totalDokterAktif).to.eql(jsonData.data.totalDokterPraktikHariIni);
     pm.expect(jsonData.data).to.have.property('daftarReservasi');
 });
 """
@@ -353,22 +354,70 @@ pm.test("Pesan error UNAUTHORIZED akses ditolak", function () {
     # TAHAP 3: KELOLA DOKTER & JADWAL CABANG MUCHTAR
     # =========================================================================
     t3_get_dokter_all = make_request(
-        name="3.1 Get Semua Dokter (Tanpa Filter Sesuai UI)",
+        name="3.1 Get Semua Dokter & Status Real-Time (200 OK)",
         method="GET",
         url_path="/api/v1/dokter",
         auth_bearer=True,
-        description="Mengambil seluruh daftar dokter terdaftar beserta jadwal praktiknya (Cabang Muchtar). Sesuai UI Halaman Dokter, tidak ada filter query. ID dokter pertama otomatis disimpan ke environment 'dokter_id'.",
+        description="Mengambil seluruh daftar dokter terdaftar beserta jadwal praktiknya dan status real-time (Aktif/Tidak Aktif dihitung dinamis dari hari, jam mulai, dan jam akhir pada jadwal_json). ID dokter pertama otomatis disimpan ke environment 'dokter_id'.",
         test_script="""
 pm.test("Status code is 200 OK", function () {
     pm.response.to.have.status(200);
 });
-pm.test("Data dokter bertipe array", function () {
+pm.test("Data dokter bertipe array dan memiliki status real-time valid", function () {
     var jsonData = pm.response.json();
     pm.expect(jsonData.success).to.be.true;
     pm.expect(jsonData.data).to.be.an('array');
+    jsonData.data.forEach(function (doctor) {
+        pm.expect(doctor.status).to.be.oneOf(["Aktif", "Tidak Aktif"]);
+        pm.expect(doctor).to.have.property("jadwal_json");
+    });
     if (jsonData.data.length > 0) {
         pm.environment.set("dokter_id", jsonData.data[0].id);
     }
+});
+"""
+    )
+
+    t3_get_dokter_filter_aktif = make_request(
+        name="3.1b Get Dokter Filter Status Real-Time - Aktif (200 OK)",
+        method="GET",
+        url_path="/api/v1/dokter",
+        query=[{"key": "status", "value": "Aktif", "description": "Filter dokter yang sedang dalam jam praktik hari ini"}],
+        auth_bearer=True,
+        description="Menguji filter query ?status=Aktif berbasis kalkulasi jadwal real-time (hari ini, jam mulai <= sekarang <= jam akhir).",
+        test_script="""
+pm.test("Status code is 200 OK", function () {
+    pm.response.to.have.status(200);
+});
+pm.test("Semua dokter hasil filter berstatus Aktif", function () {
+    var jsonData = pm.response.json();
+    pm.expect(jsonData.success).to.be.true;
+    pm.expect(jsonData.data).to.be.an('array');
+    jsonData.data.forEach(function (doctor) {
+        pm.expect(doctor.status).to.eql("Aktif");
+    });
+});
+"""
+    )
+
+    t3_get_dokter_filter_nonaktif = make_request(
+        name="3.1c Get Dokter Filter Status Real-Time - Tidak Aktif (200 OK)",
+        method="GET",
+        url_path="/api/v1/dokter",
+        query=[{"key": "status", "value": "Tidak Aktif", "description": "Filter dokter yang sedang di luar hari/jam praktik"}],
+        auth_bearer=True,
+        description="Menguji filter query ?status=Tidak Aktif berbasis kalkulasi jadwal real-time.",
+        test_script="""
+pm.test("Status code is 200 OK", function () {
+    pm.response.to.have.status(200);
+});
+pm.test("Semua dokter hasil filter berstatus Tidak Aktif", function () {
+    var jsonData = pm.response.json();
+    pm.expect(jsonData.success).to.be.true;
+    pm.expect(jsonData.data).to.be.an('array');
+    jsonData.data.forEach(function (doctor) {
+        pm.expect(doctor.status).to.eql("Tidak Aktif");
+    });
 });
 """
     )
@@ -378,15 +427,16 @@ pm.test("Data dokter bertipe array", function () {
         method="GET",
         url_path="/api/v1/dokter/{{dokter_id}}",
         auth_bearer=True,
-        description="Mengambil data detail dokter beserta jadwal operasional berdasarkan ID dinamis.",
+        description="Mengambil data detail dokter beserta jadwal operasional dan status real-time berdasarkan ID dinamis.",
         test_script="""
 pm.test("Status code is 200 OK", function () {
     pm.response.to.have.status(200);
 });
-pm.test("Data dokter sesuai dengan ID yang diminta", function () {
+pm.test("Data dokter sesuai ID dan memiliki status real-time valid", function () {
     var jsonData = pm.response.json();
     pm.expect(jsonData.success).to.be.true;
     pm.expect(jsonData.data.id).to.eql(Number(pm.environment.get("dokter_id")));
+    pm.expect(jsonData.data.status).to.be.oneOf(["Aktif", "Tidak Aktif"]);
 });
 """
     )
@@ -410,7 +460,7 @@ pm.test("Pesan error NOT_FOUND dokter tidak ditemukan", function () {
     )
 
     t3_post_dokter = make_request(
-        name="3.4 Tambah Dokter Baru & Verifikasi Jadwal Kanonis (201 Created)",
+        name="3.4 Tambah Dokter Baru & Verifikasi Jadwal Kanonis + Status Real-Time (201 Created)",
         method="POST",
         url_path="/api/v1/dokter",
         auth_bearer=True,
@@ -418,7 +468,6 @@ pm.test("Pesan error NOT_FOUND dokter tidak ditemukan", function () {
             "nama": "drg. Uji Jadwal {{$guid}}",
             "spesialisasi": "Gigi Umum",
             "cabang": "Muchtar",
-            "status": "Aktif",
             "cabangMuchtar": True,
             "jadwalMuchtar": [
                 {
@@ -431,7 +480,7 @@ pm.test("Pesan error NOT_FOUND dokter tidak ditemukan", function () {
                 },
             ]
         },
-        description="Menambahkan dokter uji dengan dua jadwal dan memverifikasi jadwal_json hanya menyimpan key jadwalMuchtar.",
+        description="Menambahkan dokter uji tanpa mengirim field status (kolom status DB sudah dihapus) dan memverifikasi jadwal_json kanonis serta status real-time yang dihitung backend.",
         test_script="""
 pm.test("Status code is 201 Created", function () {
     pm.response.to.have.status(201);
@@ -439,9 +488,10 @@ pm.test("Status code is 201 Created", function () {
     pm.expect(jsonData.success).to.be.true;
     pm.environment.set("dokter_id", jsonData.data.id);
 });
-pm.test("Jadwal tersimpan satu kali dalam format kanonis", function () {
+pm.test("Jadwal tersimpan kanonis dan status dihitung real-time oleh server", function () {
     var jsonData = pm.response.json();
     var jadwalJson = jsonData.data.jadwal_json;
+    pm.expect(jsonData.data.status).to.be.oneOf(["Aktif", "Tidak Aktif"]);
     pm.expect(jsonData.data).to.not.have.property("cabangMuchtar");
     pm.expect(jsonData.data).to.not.have.property("jadwalMuchtar");
     pm.expect(jsonData.data).to.not.have.property("jadwal");
@@ -461,8 +511,7 @@ pm.test("Jadwal tersimpan satu kali dalam format kanonis", function () {
         body={
             "nama": "",
             "spesialisasi": "Ortodonti",
-            "cabang": "Muchtar",
-            "status": "Aktif"
+            "cabang": "Muchtar"
         },
         description="Pengujian kondisi gagal menambah dokter baru tanpa mengisi nama dokter.",
         test_script="""
@@ -486,7 +535,6 @@ pm.test("Pesan error VALIDATION_ERROR nama dokter wajib diisi", function () {
             "nama": " ",
             "spesialisasi": " ",
             "cabang": "Muchtar",
-            "status": "Aktif",
             "cabangMuchtar": True,
             "jadwalMuchtar": [
                 {
@@ -561,20 +609,22 @@ pm.test("Pesan error NOT_FOUND dokter tidak ditemukan", function () {
     # TAHAP 4: KELOLA RESERVASI PASIEN
     # =========================================================================
     t4_res_doctors = make_request(
-        name="4.1 Get Pilihan Dokter Aktif untuk Form Reservasi (200 OK)",
+        name="4.1 Get Pilihan Dokter & Jadwal untuk Form Reservasi (200 OK)",
         method="GET",
         url_path="/api/v1/reservasi/doctors",
         auth_bearer=True,
-        description="Mengambil daftar dokter aktif beserta jadwal praktek Cabang Muchtar untuk dropdown modal reservasi.",
+        description="Mengambil seluruh daftar dokter beserta jadwal praktek Cabang Muchtar dan status real-time untuk dropdown modal reservasi (form reservasi memfilter dokter berdasarkan jadwal pada hari kunjungan yang dipilih).",
         test_script="""
 pm.test("Status code is 200 OK", function () {
     pm.response.to.have.status(200);
 });
-pm.test("Array dokter aktif tersedia untuk formulir", function () {
+pm.test("Array dokter tersedia dengan jadwal_json kanonis dan status real-time", function () {
     var jsonData = pm.response.json();
     pm.expect(jsonData.success).to.be.true;
     pm.expect(jsonData.data).to.be.an('array');
     jsonData.data.forEach(function (doctor) {
+        pm.expect(doctor).to.have.property("status");
+        pm.expect(doctor.status).to.be.oneOf(["Aktif", "Tidak Aktif"]);
         pm.expect(doctor).to.have.property("jadwal_json");
         pm.expect(doctor).to.not.have.property("jadwalMuchtar");
         pm.expect(doctor).to.not.have.property("jadwal");
@@ -1019,9 +1069,11 @@ pm.test("Logout berhasil dan sesi diakhiri", function () {
             },
             {
                 "name": "Tahap 3: Kelola Dokter & Jadwal Cabang Muchtar",
-                "description": "Pengujian dokter tanpa filter (sesuai UI Dokter), template body kosong ' ', pengujian gagal (400 & 404), dan hapus dokter.",
+                "description": "Pengujian dokter (daftar semua, filter status real-time Aktif/Tidak Aktif, detail ID), tambah dokter tanpa field status DB, template body kosong ' ', pengujian gagal (400 & 404), dan hapus dokter.",
                 "item": [
                     t3_get_dokter_all,
+                    t3_get_dokter_filter_aktif,
+                    t3_get_dokter_filter_nonaktif,
                     t3_get_dokter_by_id,
                     t3_get_dokter_failed_not_found,
                     t3_post_dokter,

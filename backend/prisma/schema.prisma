@@ -28,7 +28,6 @@ model Dokter {
   spesialisasi String?       @db.VarChar(255)
   cabang       String?       @db.VarChar(255)
   jadwal_json  Json?         @db.JsonB
-  status       String?       @default("Aktif") @db.VarChar(50)
 
   reservasi    Reservasi[]
   rekam_medis  RekamMedis[]

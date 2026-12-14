@@ -27,10 +27,26 @@ export function getDoctorSchedule(doctor) {
 }
 
 /**
+ * Mengurai string waktu "09.00" atau "09:00" menjadi total menit sejak 00:00
+ * @param {string} timeStr
+ * @returns {number|null}
+ */
+function parseTimeToMinutes(timeStr) {
+    if (!timeStr) return null
+    const normalized = String(timeStr).trim().replace('.', ':')
+    const timeParts = normalized.split(':')
+    const hours = parseInt(timeParts[0], 10)
+    const minutes = timeParts[1] ? parseInt(timeParts[1], 10) : 0
+    if (isNaN(hours) || hours < 0 || hours > 23) return null
+    const safeMinutes = isNaN(minutes) || minutes < 0 || minutes > 59 ? 0 : minutes
+    return hours * 60 + safeMinutes
+}
+
+/**
  * Helper untuk menghitung status dokter (Aktif / Tidak Aktif) secara real-time
  * Ditentukan berdasarkan:
  * 1. Apakah dokter memiliki jadwal praktik pada hari ini?
- * 2. Apakah jam saat ini belum melewati jam akhir praktik dokter pada hari ini?
+ * 2. Apakah jam saat ini berada di rentang jam mulai s.d. jam akhir praktik dokter pada hari ini?
  *
  * @param {Object} doctor
  * @param {Date} [customNow]
@@ -67,30 +83,23 @@ export function calculateDoctorStatus(doctor, customNow) {
         }
     }
 
-    // Cek apakah ada sesi jadwal hari ini yang jam akhirnya belum lewat
+    // Cek apakah ada sesi jadwal hari ini yang mencakup jam saat ini (jam mulai <= sekarang <= jam akhir)
     const isCurrentlyActive = todaySchedules.some((s) => {
         if (!s.jam) return false
         const parts = String(s.jam).split('-')
         if (parts.length < 2) return false
 
-        // Ambil jam akhir (bagian kedua setelah '-')
-        const endStr = parts[1].trim().replace('.', ':')
-        const timeParts = endStr.split(':')
-        const endHours = parseInt(timeParts[0], 10)
-        const endMinutes = timeParts[1] ? parseInt(timeParts[1], 10) : 0
+        const totalStartMinutes = parseTimeToMinutes(parts[0])
+        const totalEndMinutes = parseTimeToMinutes(parts[1])
+        if (totalStartMinutes === null || totalEndMinutes === null) return false
 
-        if (isNaN(endHours)) return false
-
-        const totalEndMinutes = endHours * 60 + (isNaN(endMinutes) ? 0 : endMinutes)
-
-        // Status Aktif selama waktu saat ini belum melewati jam akhir praktik
-        return currentMinutes <= totalEndMinutes
+        return currentMinutes >= totalStartMinutes && currentMinutes <= totalEndMinutes
     })
 
     return {
         isActive: isCurrentlyActive,
         label: isCurrentlyActive ? 'Aktif' : 'Tidak Aktif',
-        reason: isCurrentlyActive ? 'Sedang dalam jam praktik' : 'Jam praktik hari ini telah berakhir',
+        reason: isCurrentlyActive ? 'Sedang dalam jam praktik' : 'Di luar jam praktik hari ini',
     }
 }
 

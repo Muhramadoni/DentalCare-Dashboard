@@ -3,6 +3,7 @@
 
 const prisma = require('../config/prisma');
 const { recordActivity } = require('../utils/activity-logger');
+const { calculateDoctorStatus } = require('../utils/doctor-status');
 
 const normalizeDoctorSchedule = (scheduleData, branchValue) => {
   const source = scheduleData && typeof scheduleData === 'object' ? scheduleData : {};
@@ -35,12 +36,13 @@ const normalizeDoctorSchedule = (scheduleData, branchValue) => {
  * @returns {Object}
  */
 const formatDoctorItem = (item) => {
+  const statusInfo = calculateDoctorStatus(item);
   return {
     id: item.id,
     nama: item.nama,
     spesialisasi: item.spesialisasi || '',
     cabang: item.cabang || '',
-    status: item.status || 'Aktif',
+    status: statusInfo.label,
     jadwal_json: item.jadwal_json,
   };
 };
@@ -54,11 +56,6 @@ const getDokter = async (req, res, next) => {
     const { cabang, status, search } = req.query;
 
     const where = {};
-
-    // Filter status jika diberikan
-    if (status && status !== 'Semua Status') {
-      where.status = status;
-    }
 
     // Filter cabang jika diberikan
     if (cabang && cabang !== 'Semua Cabang') {
@@ -81,7 +78,15 @@ const getDokter = async (req, res, next) => {
       orderBy: { id: 'asc' },
     });
 
-    const formattedDoctors = doctors.map(formatDoctorItem);
+    let formattedDoctors = doctors.map(formatDoctorItem);
+
+    // Filter status real-time (berdasarkan hari, jam mulai, dan jam akhir praktik)
+    if (status && status !== 'Semua Status') {
+      const targetStatus = String(status).trim().toLowerCase();
+      formattedDoctors = formattedDoctors.filter(
+        (doc) => doc.status.toLowerCase() === targetStatus
+      );
+    }
 
     return res.status(200).json({
       success: true,
@@ -140,7 +145,7 @@ const getDokterById = async (req, res, next) => {
  */
 const createDokter = async (req, res, next) => {
   try {
-    const { nama, spesialisasi, cabang, status } = req.body;
+    const { nama, spesialisasi, cabang } = req.body;
 
     if (!nama || !nama.trim()) {
       return res.status(400).json({
@@ -195,7 +200,6 @@ const createDokter = async (req, res, next) => {
         spesialisasi: (spesialisasi || 'Dokter Gigi Umum').trim(),
         cabang: (cabang || 'Muchtar').trim(),
         jadwal_json,
-        status: status || 'Aktif',
       },
     });
 
@@ -275,9 +279,6 @@ const updateDokter = async (req, res, next) => {
     if (req.body.cabang !== undefined) {
       dataToUpdate.cabang = req.body.cabang.trim();
     }
-    if (req.body.status !== undefined) {
-      dataToUpdate.status = req.body.status.trim();
-    }
 
     // Simpan jadwal dalam satu format kanonis, sambil tetap menerima payload lama.
     if (
@@ -306,17 +307,19 @@ const updateDokter = async (req, res, next) => {
       data: dataToUpdate,
     });
 
+    const updatedFormatted = formatDoctorItem(updatedDoctor);
+
     // Catat riwayat aktivitas admin hari ini (In-Memory)
     recordActivity({
       type: 'dokter',
       status: 'Pembaruan',
-      deskripsi: `Pembaruan data dokter: ${updatedDoctor.nama} (${updatedDoctor.status || 'Aktif'})`,
+      deskripsi: `Pembaruan data dokter: ${updatedDoctor.nama} (${updatedFormatted.status})`,
     });
 
     return res.status(200).json({
       success: true,
       message: 'Data dokter berhasil diperbarui.',
-      data: formatDoctorItem(updatedDoctor),
+      data: updatedFormatted,
     });
   } catch (error) {
     next(error);

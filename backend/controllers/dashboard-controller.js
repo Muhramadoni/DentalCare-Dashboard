@@ -3,6 +3,7 @@
 
 const prisma = require('../config/prisma');
 const { getTodayActivities } = require('../utils/activity-logger');
+const { calculateDoctorStatus } = require('../utils/doctor-status');
 
 /**
  * GET /api/v1/dashboard/summary
@@ -69,11 +70,8 @@ const getSummary = async (req, res, next) => {
       // Total dokter: jumlah seluruh dokter terdaftar di klinik
       prisma.dokter.count(),
 
-      // Ambil daftar dokter aktif beserta jadwal untuk memfilter dokter yang praktik pada hari ini
+      // Ambil daftar dokter beserta jadwal untuk menghitung dokter yang praktik pada hari & jam saat ini
       prisma.dokter.findMany({
-        where: {
-          status: 'Aktif',
-        },
         select: {
           id: true,
           nama: true,
@@ -145,56 +143,8 @@ const getSummary = async (req, res, next) => {
       };
     });
 
-    // 4. Hitung dokter yang berstatus AKTIF secara REAL-TIME pada hari ini (memiliki jadwal hari ini & jam saat ini belum melewati jam akhir praktik)
-    const daysIndo = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-    const todayName = daysIndo[now.getDay()];
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-    const dokterPraktikHariIni = dokterAktifList.filter((doc) => {
-      // Abaikan jika dokter berstatus Tidak Aktif secara manual
-      if (doc.status && doc.status.toLowerCase() === 'tidak aktif') {
-        return false;
-      }
-
-      let schedules = [];
-      if (doc.jadwal_json && typeof doc.jadwal_json === 'object') {
-        if (Array.isArray(doc.jadwal_json)) {
-          schedules = doc.jadwal_json;
-        } else if (Array.isArray(doc.jadwal_json.jadwalMuchtar) && doc.jadwal_json.jadwalMuchtar.length > 0) {
-          schedules = doc.jadwal_json.jadwalMuchtar;
-        } else if (Array.isArray(doc.jadwal_json.jadwal) && doc.jadwal_json.jadwal.length > 0) {
-          schedules = doc.jadwal_json.jadwal;
-        }
-      }
-
-      if (schedules.length === 0) return false;
-
-      // Filter jadwal khusus hari ini
-      const todaySchedules = schedules.filter((s) => {
-        if (!s || !s.hari) return false;
-        const cleanDay = String(s.hari).replace(':', '').trim().toLowerCase();
-        return cleanDay.includes(todayName) || todayName.includes(cleanDay);
-      });
-
-      if (todaySchedules.length === 0) return false;
-
-      // Realtime: Cek apakah waktu saat ini belum melewati jam akhir praktik dokter
-      return todaySchedules.some((s) => {
-        if (!s.jam) return false;
-        const parts = String(s.jam).split('-');
-        if (parts.length < 2) return false;
-
-        const endStr = parts[1].trim().replace('.', ':');
-        const timeParts = endStr.split(':');
-        const endHours = parseInt(timeParts[0], 10);
-        const endMinutes = timeParts[1] ? parseInt(timeParts[1], 10) : 0;
-
-        if (isNaN(endHours)) return false;
-
-        const totalEndMinutes = endHours * 60 + (isNaN(endMinutes) ? 0 : endMinutes);
-        return currentMinutes <= totalEndMinutes;
-      });
-    });
+    // 4. Hitung dokter yang berstatus AKTIF secara REAL-TIME pada hari ini (hari, jam mulai, dan jam akhir praktik)
+    const dokterPraktikHariIni = dokterAktifList.filter((doc) => calculateDoctorStatus(doc).isActive);
 
     const totalDokterPraktikHariIni = dokterPraktikHariIni.length;
 
@@ -235,7 +185,7 @@ const getSummary = async (req, res, next) => {
       data: {
         totalJadwalKunjunganHariIni,
         totalDokter,
-        totalDokterAktif: dokterAktifList.length,
+        totalDokterAktif: totalDokterPraktikHariIni,
         totalDokterPraktikHariIni,
         rekapStatus: {
           appointment: totalAppointment,
@@ -245,7 +195,7 @@ const getSummary = async (req, res, next) => {
           totalJadwalKunjunganHariIni,
           totalDokter,
           dokterPraktik: totalDokterPraktikHariIni,
-          dokterAktif: dokterAktifList.length,
+          dokterAktif: totalDokterPraktikHariIni,
         },
         daftarReservasi: formattedReservasi,
         reservations: formattedReservasi,

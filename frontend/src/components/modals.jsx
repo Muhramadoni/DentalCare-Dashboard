@@ -64,8 +64,7 @@ export function ReservationModal({
 
         return activeDoctorList.filter((doc) => {
             if (typeof doc === 'object' && doc !== null) {
-                const isStatusAktif = doc.status ? doc.status.toLowerCase() === 'aktif' : true
-                return isStatusAktif && doctorHasScheduleOnDay(doc, selectedDayName)
+                return doctorHasScheduleOnDay(doc, selectedDayName)
             }
             return false
         })
@@ -129,8 +128,7 @@ export function ReservationModal({
                 const isScheduledActiveDoc = Boolean(
                     initDocObj &&
                     (typeof initDocObj !== 'object' || (
-                        (initDocObj.status ? initDocObj.status.toLowerCase() === 'aktif' : true) &&
-                        (!initDayName || doctorHasScheduleOnDay(initDocObj, initDayName))
+                        !initDayName || doctorHasScheduleOnDay(initDocObj, initDayName)
                     ))
                 )
 
@@ -263,12 +261,6 @@ export function ReservationModal({
         }
 
         if (typeof selectedDocObj === 'object') {
-            const isStatusNonAktif = selectedDocObj.status && selectedDocObj.status.toLowerCase() !== 'aktif'
-            if (isStatusNonAktif) {
-                setError('Dokter yang dipilih berstatus tidak aktif.')
-                return
-            }
-
             if (selectedDayName && !doctorHasScheduleOnDay(selectedDocObj, selectedDayName)) {
                 setError(`Dokter ${selectedDocObj.nama} tidak memiliki jadwal praktik pada hari ${DAYS_CAPITALIZED[selectedDayName] || selectedDayName}.`)
                 return
@@ -769,7 +761,6 @@ export function DoctorModal({
             id: initialData?.id || Date.now(),
             nama: nama.trim(),
             spesialisasi: spesialisasi.trim(),
-            status: initialData?.status || 'Aktif',
             cabang: 'Muchtar',
             cabangMuchtar: true,
             jadwalMuchtar: activeMuchtar,
